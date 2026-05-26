@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard การปฏิเสธ Refer | รพ.เจ้าคุณไพบูลย์พนมทวน</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --pink: #f9a8d4;
+    --pink-light: #fce7f3;
+    --pink-mid: #f472b6;
+    --blue: #93c5fd;
+    --blue-light: #eff6ff;
+    --blue-mid: #3b82f6;
+    --green: #86efac;
+    --green-light: #f0fdf4;
+    --green-mid: #22c55e;
+    --yellow: #fde68a;
+    --yellow-light: #fefce8;
+    --yellow-mid: #f59e0b;
+    --orange: #fdba74;
+    --orange-light: #fff7ed;
+    --orange-mid: #f97316;
+    --red: #fca5a5;
+    --red-light: #fef2f2;
+    --red-mid: #ef4444;
+    --purple: #c4b5fd;
+    --purple-light: #f5f3ff;
+    --purple-mid: #8b5cf6;
+    --gray: #e2e8f0;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #fce7f3 0%, #eff6ff 50%, #f0fdf4 100%);
+    border-bottom: 2px solid var(--border);
+    padding: 18px 28px 0;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .header-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .header-title { font-size: 20px; font-weight: 700; color: var(--text); }
+  .header-title span { color: #db2777; }
+  .header-sub { font-size: 13px; color: var(--text-light); margin-top: 2px; }
+  .month-badge {
+    background: #fff; border: 1.5px solid var(--pink-mid);
+    color: #db2777; border-radius: 20px;
+    padding: 5px 16px; font-size: 13px; font-weight: 600;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 4px;
+  }
+  .tab-btn {
+    padding: 10px 28px; border: none; background: transparent;
+    font-family: 'Sarabun', sans-serif; font-size: 15px; font-weight: 600;
+    color: var(--text-light); cursor: pointer; border-radius: 10px 10px 0 0;
+    border-bottom: 3px solid transparent; transition: all .2s;
+  }
+  .tab-btn.active {
+    color: #db2777; background: #fff;
+    border-bottom: 3px solid #db2777;
+  }
+  .tab-btn:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.5); }
+
+  /* CONTENT */
+  .content { padding: 24px 28px; max-width: 1300px; margin: 0 auto; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── TAB 1: STATISTICS ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--card); border-radius: 16px;
+    padding: 20px 22px; box-shadow: var(--shadow);
+    border-top: 4px solid transparent;
+    transition: transform .15s;
+  }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card.pink  { border-top-color: var(--pink-mid); }
+  .stat-card.blue  { border-top-color: var(--blue-mid); }
+  .stat-card.red   { border-top-color: var(--red-mid); }
+  .stat-card.green { border-top-color: var(--green-mid); }
+  .stat-card.orange { border-top-color: var(--orange-mid); }
+  .stat-card.purple { border-top-color: var(--purple-mid); }
+  .stat-label { font-size: 12px; color: var(--text-light); font-weight: 500; margin-bottom: 6px; }
+  .stat-num { font-size: 42px; font-weight: 700; line-height: 1; }
+  .stat-card.pink  .stat-num { color: #db2777; }
+  .stat-card.blue  .stat-num { color: var(--blue-mid); }
+  .stat-card.red   .stat-num { color: var(--red-mid); }
+  .stat-card.green .stat-num { color: var(--green-mid); }
+  .stat-card.orange .stat-num { color: var(--orange-mid); }
+  .stat-card.purple .stat-num { color: var(--purple-mid); }
+  .stat-sub { font-size: 12px; color: var(--text-light); margin-top: 6px; }
+
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px; margin-bottom: 24px;
+  }
+
+  .chart-card {
+    background: var(--card); border-radius: 16px;
+    padding: 20px 22px; box-shadow: var(--shadow);
+  }
+  .chart-title {
+    font-size: 14px; font-weight: 700; color: var(--text);
+    margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .chart-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* Bar chart */
+  .bar-group { margin-bottom: 12px; }
+  .bar-label { font-size: 12px; color: var(--text-light); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .bar-track { background: var(--gray); border-radius: 6px; height: 22px; position: relative; overflow: hidden; }
+  .bar-fill {
+    height: 100%; border-radius: 6px;
+    display: flex; align-items: center; padding-left: 8px;
+    font-size: 12px; font-weight: 700; color: #fff;
+    transition: width .6s ease;
+  }
+
+  /* Donut */
+  .donut-wrap { display: flex; align-items: center; gap: 16px; }
+  .donut-svg { flex-shrink: 0; }
+  .donut-legend { flex: 1; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+  /* Timeline mini */
+  .timeline-mini { position: relative; }
+  .tl-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding-bottom: 14px; position: relative;
+  }
+  .tl-item::before {
+    content: ''; position: absolute; left: 14px; top: 22px;
+    bottom: 0; width: 2px; background: var(--gray);
+  }
+  .tl-item:last-child::before { display: none; }
+  .tl-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .tl-body { flex: 1; }
+  .tl-date { font-size: 11px; color: var(--text-light); }
+  .tl-text { font-size: 13px; font-weight: 600; margin-top: 1px; }
+  .tl-detail { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+
+  /* ── TAB 2: CASE SUMMARY ── */
+  .case-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .case-card {
+    background: var(--card); border-radius: 16px;
+    box-shadow: var(--shadow); overflow: hidden;
+    transition: transform .15s, box-shadow .15s; cursor: pointer;
+    border: 2px solid transparent;
+  }
+  .case-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: #f9a8d4;
+  }
+  .case-header {
+    padding: 16px 20px 12px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .case-num {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; opacity: 0.7; margin-bottom: 4px;
+  }
+  .case-dx { font-size: 16px; font-weight: 700; line-height: 1.3; }
+  .case-date { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+  .severity-badge {
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+  }
+
+  .case-body { padding: 0 20px 16px; }
+  .case-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .case-tag {
+    font-size: 11px; padding: 3px 10px; border-radius: 10px; font-weight: 500;
+  }
+  .case-issue {
+    background: var(--red-light); border-left: 3px solid var(--red-mid);
+    border-radius: 0 8px 8px 0; padding: 10px 12px; margin-bottom: 12px;
+    font-size: 13px; color: #991b1b;
+  }
+  .case-issue-label { font-size: 11px; font-weight: 700; color: var(--red-mid); margin-bottom: 3px; }
+  .case-outcome {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; padding: 8px 12px; border-radius: 8px; font-weight: 600;
+  }
+
+  .rca-btn {
+    width: 100%; margin-top: 12px; padding: 10px;
+    border: 1.5px solid #f9a8d4; border-radius: 10px;
+    background: var(--pink-light); color: #db2777;
+    font-family: 'Sarabun', sans-serif; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .rca-btn:hover { background: #fbcfe8; border-color: #db2777; }
+
+  /* ── RCA MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,0,0,0.45); backdrop-filter: blur(4px);
+    align-items: flex-start; justify-content: center;
+    padding: 24px 16px; overflow-y: auto;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: #fff; border-radius: 20px; width: 100%; max-width: 820px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2); overflow: hidden;
+    margin: auto;
+    animation: slideUp .3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+
+  .modal-header {
+    padding: 22px 28px 18px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    border-bottom: 2px solid var(--border);
+  }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .modal-sub { font-size: 13px; color: var(--text-light); margin-top: 3px; }
+  .modal-close {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: none; background: var(--gray); cursor: pointer;
+    font-size: 18px; line-height: 34px; text-align: center;
+    transition: background .2s; flex-shrink: 0;
+  }
+  .modal-close:hover { background: var(--red); }
+
+  .modal-body { padding: 24px 28px; }
+
+  /* RCA Sections */
+  .rca-section { margin-bottom: 22px; }
+  .rca-section-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .5px; padding: 6px 14px; border-radius: 6px;
+    margin-bottom: 12px; display: inline-block;
+  }
+
+  /* Timeline in modal */
+  .modal-tl { border-left: 3px solid var(--gray); padding-left: 16px; margin-left: 6px; }
+  .modal-tl-item { position: relative; padding-bottom: 14px; }
+  .modal-tl-item::before {
+    content: ''; position: absolute; left: -21px; top: 5px;
+    width: 10px; height: 10px; border-radius: 50%; background: var(--gray);
+    border: 2px solid #fff;
+  }
+  .modal-tl-item.highlight::before { background: #db2777; }
+  .modal-tl-time { font-size: 11px; font-weight: 700; color: var(--text-light); }
+  .modal-tl-text { font-size: 13px; margin-top: 2px; line-height: 1.5; }
+
+  /* Fishbone in modal */
+  .fishbone-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 10px;
+  }
+  .fishbone-cell {
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .fishbone-cat { font-size: 11px; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .5px; }
+  .fishbone-item { font-size: 12px; padding: 3px 0; padding-left: 10px; position: relative; line-height: 1.4; }
+  .fishbone-item::before { content: '▸'; position: absolute; left: 0; opacity: .6; }
+
+  .fishbone-head {
+    background: #fef2f2; border: 2px solid var(--red-mid);
+    border-radius: 10px; padding: 12px 16px;
+    text-align: center; font-weight: 700; font-size: 14px; color: #991b1b;
+    margin-bottom: 10px;
+  }
+
+  /* Swiss cheese */
+  .cheese-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cheese-item {
+    display: flex; gap: 10px; padding: 10px 12px;
+    border-radius: 10px; background: var(--yellow-light);
+    border-left: 3px solid var(--yellow-mid);
+    font-size: 12px; align-items: flex-start;
+  }
+  .cheese-icon { font-size: 18px; flex-shrink: 0; }
+
+  /* Solutions */
+  .solution-list { display: flex; flex-direction: column; gap: 8px; }
+  .solution-item {
+    display: flex; gap: 12px; padding: 10px 14px;
+    border-radius: 10px; background: var(--green-light);
+    border-left: 3px solid var(--green-mid);
+    align-items: flex-start;
+  }
+  .sol-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--green-mid); color: #fff;
+    font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .sol-text { font-size: 13px; line-height: 1.5; }
+  .sol-who { font-size: 11px; color: var(--text-light); margin-top: 3px; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .stat-grid { grid-template-columns: repeat(2,1fr); }
+    .charts-row { grid-template-columns: 1fr; }
+    .case-grid { grid-template-columns: 1fr; }
+  }
+
+  .section-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+  }
+  .section-header h2 { font-size: 16px; font-weight: 700; }
+  .section-line { flex: 1; height: 2px; background: var(--border); border-radius: 2px; }
+
+  /* Voice of Staff */
+  .voice-box {
+    background: var(--purple-light); border-left: 3px solid var(--purple-mid);
+    border-radius: 0 10px 10px 0; padding: 12px 14px;
+    font-size: 13px; font-style: italic; color: #4c1d95;
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-title">🏥 Dashboard <span>การปฏิเสธ Refer</span></div>
+      <div class="header-sub">รพ.เจ้าคุณไพบูลย์พนมทวน / รพ.สังขละบุรี / รพ.สมเด็จพระปิยมหาราชรมณียเขต</div>
+    </div>
+    <div class="month-badge">📅 เม.ย. – พ.ค. 2569</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('stat')">📊 ข้อมูลเชิงสถิติ</button>
+    <button class="tab-btn" onclick="switchTab('case')">📋 สรุปปัญหารายเคส</button>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- ══════════════════════════════════
+       TAB 1 : STATISTICS
+  ══════════════════════════════════ -->
+  <div class="tab-panel active" id="tab-stat">
+
+    <!-- KPI Cards -->
+    <div class="stat-grid">
+      <div class="stat-card pink">
+        <div class="stat-label">เคสทั้งหมด (เดือนนี้)</div>
+        <div class="stat-num">5</div>
+        <div class="stat-sub">บันทึก 6–7 พ.ค. 69</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">ปฏิเสธ Refer จริง</div>
+        <div class="stat-num">3</div>
+        <div class="stat-sub">60% ของทั้งหมด</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-label">ล่าช้ากว่า 1 ชม.</div>
+        <div class="stat-num">2</div>
+        <div class="stat-sub">เคส Stroke + Septic Shock</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-label">เสียชีวิต (ผลลัพธ์)</div>
+        <div class="stat-num">1</div>
+        <div class="stat-sub">D/C by Dead 6 พ.ค. 69</div>
+      </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="charts-row">
+
+      <!-- เหตุผลการปฏิเสธ -->
+      <div class="chart-card">
+        <div class="chart-title">
+          <span class="chart-dot" style="background:#f472b6"></span>
+          เหตุผลการปฏิเสธ Refer
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>แพทย์ไม่รับหลัง Consult</span><span style="font-weight:700;color:#db2777">2 เคส</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:66.7%;background:linear-gradient(90deg,#f472b6,#db2777)">66.7%</div>
+          </div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>เตียงเต็ม</span><span style="font-weight:700;color:#3b82f6">1 เคส</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:33.3%;background:linear-gradient(90deg,#93c5fd,#3b82f6)">33.3%</div>
+          </div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>ปัญหาสิทธิ/ค่าใช้จ่าย</span><span style="font-weight:700;color:#22c55e">1 เคส*</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:33.3%;background:linear-gradient(90deg,#86efac,#22c55e)">แก้ได้</div>
+          </div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>Redirect (ทันเวลา)</span><span style="font-weight:700;color:#f59e0b">1 เคส*</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:20%;background:linear-gradient(90deg,#fde68a,#f59e0b)">OK</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:8px">* หมายถึงแก้ไขได้ในที่สุด</div>
+      </div>
+
+      <!-- รพ.ที่ปฏิเสธ -->
+      <div class="chart-card">
+        <div class="chart-title">
+          <span class="chart-dot" style="background:#93c5fd"></span>
+          รพ.แม่ข่ายที่ปฏิเสธ
+        </div>
+        <div class="donut-wrap">
+          <svg class="donut-svg" width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#f0f4f8" stroke-width="22"/>
+            <!-- รพ.มะการักษ์ = 2/4 = 180° = 144.51 arc -->
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#f472b6" stroke-width="22"
+              stroke-dasharray="144.51 144.51" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+            <!-- รพ.ค่ายสุรสีห์ = 1/4 -->
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#93c5fd" stroke-width="22"
+              stroke-dasharray="72.26 216.77" stroke-dashoffset="-144.51" transform="rotate(-90 60 60)"/>
+            <!-- รพ.ทองผาภูมิ = 1/4 -->
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#86efac" stroke-width="22"
+              stroke-dasharray="72.26 216.77" stroke-dashoffset="-216.77" transform="rotate(-90 60 60)"/>
+            <text x="60" y="56" text-anchor="middle" font-size="18" font-weight="700" fill="#1e293b">4</text>
+            <text x="60" y="70" text-anchor="middle" font-size="10" fill="#64748b">เคส</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#f472b6"></div>
+              <div><b>รพ.มะการักษ์</b><br><span style="color:#64748b;font-size:11px">2 เคส (50%)</span></div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#93c5fd"></div>
+              <div><b>รพ.ค่ายสุรสีห์</b><br><span style="color:#64748b;font-size:11px">1 เคส (25%)</span></div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#86efac"></div>
+              <div><b>รพ.ทองผาภูมิ</b><br><span style="color:#64748b;font-size:11px">1 เคส (25%)</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding:10px 12px;background:#fef2f2;border-radius:8px;font-size:12px;color:#991b1b">
+          ⚠️ <b>รพ.มะการักษ์</b> ปฏิเสธ 2 เคสติดต่อกัน และ 1 เคสเสียชีวิตหลัง Admit
+        </div>
+      </div>
+
+      <!-- ผลลัพธ์ -->
+      <div class="chart-card">
+        <div class="chart-title">
+          <span class="chart-dot" style="background:#86efac"></span>
+          ผลลัพธ์หลังถูกปฏิเสธ
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#22c55e">✓</div>
+          <div class="tl-body">
+            <div class="tl-date">เคส 4, 5</div>
+            <div class="tl-text">Refer ได้สำเร็จ (ช้าหน่อย / redirect)</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#3b82f6">↩</div>
+          <div class="tl-body">
+            <div class="tl-date">เคส 1</div>
+            <div class="tl-text">Refer รพ.มะการักษ์แทน (ล่าช้า 2+ ชม.)</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#f59e0b">⏸</div>
+          <div class="tl-body">
+            <div class="tl-date">เคส 2</div>
+            <div class="tl-text">Admit รพ.เจ้าคุณฯ ต่อ → อาการดีขึ้น D/C</div>
+          </div>
+        </div>
+        <div class="tl-item" style="padding-bottom:0">
+          <div class="tl-dot" style="background:#ef4444">✕</div>
+          <div class="tl-body">
+            <div class="tl-date">เคส 3</div>
+            <div class="tl-text" style="color:#ef4444;font-weight:700">เสียชีวิต — D/C by Dead 6 พ.ค. 69</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="charts-row">
+
+      <!-- แผนก -->
+      <div class="chart-card">
+        <div class="chart-title">
+          <span class="chart-dot" style="background:#c4b5fd"></span>
+          แผนกที่ Refer
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>อายุรกรรม</span><span style="font-weight:700;color:#8b5cf6">3 เคส</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:60%;background:linear-gradient(90deg,#c4b5fd,#8b5cf6)">60%</div>
+          </div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>Neuro</span><span style="font-weight:700;color:#3b82f6">1 เคส</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:20%;background:linear-gradient(90deg,#93c5fd,#3b82f6)">20%</div>
+          </div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>เด็ก (NICU)</span><span style="font-weight:700;color:#22c55e">1 เคส</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:20%;background:linear-gradient(90deg,#86efac,#22c55e)">20%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- เวลาที่ถูกปฏิเสธ -->
+      <div class="chart-card">
+        <div class="chart-title">
+          <span class="chart-dot" style="background:#fde68a"></span>
+          ช่วงเวลาที่เกิดปัญหา
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>ช่วงเย็น 16:00–20:00</span><span style="font-weight:700;color:#f59e0b">3 เคส</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:75%;background:linear-gradient(90deg,#fde68a,#f59e0b)">75%</div>
+          </div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>ช่วงเช้า 08:00–12:00</span><span style="font-weight:700;color:#22c55e">2 เคส</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:50%;background:linear-gradient(90deg,#86efac,#22c55e)">50%</div>
+          </div>
+        </div>
+        <div style="padding:10px 12px;background:#fefce8;border-radius:8px;font-size:12px;color:#92400e;margin-top:10px">
+          ⏰ เกือบทั้งหมดเกิดในช่วงนอกเวลาราชการ / ใกล้เวลาเปลี่ยนเวร
+        </div>
+      </div>
+
+      <!-- สิทธิการรักษา -->
+      <div class="chart-card">
+        <div class="chart-title">
+          <span class="chart-dot" style="background:#fdba74"></span>
+          สิทธิการรักษาของผู้ป่วย
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>UC (บัตรทอง)</span><span style="font-weight:700;color:#f97316">4 เคส</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:80%;background:linear-gradient(90deg,#fdba74,#f97316)">80%</div>
+          </div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>ชำระเงินเอง</span><span style="font-weight:700;color:#8b5cf6">1 เคส</span></div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:20%;background:linear-gradient(90deg,#c4b5fd,#8b5cf6)">20%</div>
+          </div>
+        </div>
+        <div style="padding:10px 12px;background:#fff7ed;border-radius:8px;font-size:12px;color:#9a3412;margin-top:10px">
+          💡 สิทธิ UC อาจเป็นปัจจัยทำให้ รพ.แม่ข่ายชะลอรับ
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- end tab-stat -->
+
+
+  <!-- ══════════════════════════════════
+       TAB 2 : CASE SUMMARY
+  ══════════════════════════════════ -->
+  <div class="tab-panel" id="tab-case">
+
+    <div class="section-header">
+      <h2>📋 สรุปปัญหารายเคส</h2>
+      <div class="section-line"></div>
+      <span style="font-size:12px;color:#64748b;white-space:nowrap">คลิกที่เคสเพื่อดู RCA</span>
+    </div>
+
+    <div class="case-grid">
+
+      <!-- CASE 1 -->
+      <div class="case-card" onclick="openRCA(1)">
+        <div class="case-header" style="background:linear-gradient(135deg,#fce7f3,#eff6ff)">
+          <div>
+            <div class="case-num" style="color:#db2777">เคสที่ 1 · 22 เม.ย. 2569</div>
+            <div class="case-dx">Stroke Non Fast</div>
+            <div class="case-date">นายแผน ทองอิน · HN 0228170</div>
+          </div>
+          <div class="severity-badge" style="background:#fce7f3;color:#db2777">⚠️ ความเสี่ยงสูง</div>
+        </div>
+        <div class="case-body">
+          <div class="case-row">
+            <span class="case-tag" style="background:#eff6ff;color:#3b82f6">🏥 รพ.ค่ายสุรสีห์ ปฏิเสธ</span>
+            <span class="case-tag" style="background:#fce7f3;color:#db2777">เตียงเต็ม</span>
+            <span class="case-tag" style="background:#f0fdf4;color:#15803d">Refer รพ.มะการักษ์ ได้</span>
+          </div>
+          <div class="case-issue">
+            <div class="case-issue-label">ประเด็นปัญหาหลัก</div>
+            รพ.ค่ายสุรสีห์ปฏิเสธ 2 รอบ ล่าช้ารวมกว่า 2 ชั่วโมง ทั้งที่ผู้ป่วยอยู่ในสิทธิ UC ของตน ผล CT พบ Acute Left Basal Ganglia Hemorrhage ซึ่งต้องรักษาเร่งด่วน
+          </div>
+          <div class="case-outcome" style="background:#f0fdf4;color:#15803d">
+            ✅ Admit Stroke Unit รพ.มะการักษ์ — ยังติดตาม Refer พระมงกุฎ
+          </div>
+          <button class="rca-btn">🔍 ดู RCA วิเคราะห์รายละเอียด</button>
+        </div>
+      </div>
+
+      <!-- CASE 2 -->
+      <div class="case-card" onclick="openRCA(2)">
+        <div class="case-header" style="background:linear-gradient(135deg,#eff6ff,#f5f3ff)">
+          <div>
+            <div class="case-num" style="color:#3b82f6">เคสที่ 2 · 21 พ.ค. 2569</div>
+            <div class="case-dx">AKI c AGE</div>
+            <div class="case-date">Mr.NAING · HN 0214700</div>
+          </div>
+          <div class="severity-badge" style="background:#eff6ff;color:#3b82f6">🔵 ความเสี่ยงปานกลาง</div>
+        </div>
+        <div class="case-body">
+          <div class="case-row">
+            <span class="case-tag" style="background:#fce7f3;color:#db2777">🏥 รพ.มะการักษ์ ปฏิเสธ</span>
+            <span class="case-tag" style="background:#fce7f3;color:#db2777">แพทย์ไม่รับหลัง Consult</span>
+            <span class="case-tag" style="background:#fefce8;color:#92400e">ผู้ป่วยต่างด้าว</span>
+          </div>
+          <div class="case-issue">
+            <div class="case-issue-label">ประเด็นปัญหาหลัก</div>
+            แพทย์ รพ.มะการักษ์ให้ Admit รพ.เจ้าคุณฯ ต่อ ทั้งที่ Cr 3.01 / eGFR 27 มีโอกาสต้อง HD อาจมีปัจจัยด้านสิทธิผู้ป่วยต่างด้าวเข้ามาเกี่ยวข้อง
+          </div>
+          <div class="case-outcome" style="background:#f0fdf4;color:#15803d">
+            ✅ ผู้ป่วยฟื้น Cr กลับปกติ D/C 22 เม.ย.
+          </div>
+          <button class="rca-btn">🔍 ดู RCA วิเคราะห์รายละเอียด</button>
+        </div>
+      </div>
+
+      <!-- CASE 3 -->
+      <div class="case-card" onclick="openRCA(3)" style="border:2px solid #fca5a5">
+        <div class="case-header" style="background:linear-gradient(135deg,#fef2f2,#fff7ed)">
+          <div>
+            <div class="case-num" style="color:#ef4444">เคสที่ 3 · 2 พ.ค. 2569 ⚠️ เสียชีวิต</div>
+            <div class="case-dx">Pneumonia + Septic Shock + Hypoglycemia</div>
+            <div class="case-date">นายสำอาง ฉัตรแก้ว · HN 18717 · อายุ 80 ปี</div>
+          </div>
+          <div class="severity-badge" style="background:#fef2f2;color:#ef4444">🔴 Sentinel Event</div>
+        </div>
+        <div class="case-body">
+          <div class="case-row">
+            <span class="case-tag" style="background:#fce7f3;color:#db2777">🏥 รพ.มะการักษ์ ปฏิเสธ</span>
+            <span class="case-tag" style="background:#fce7f3;color:#db2777">แพทย์ไม่รับหลัง Consult</span>
+            <span class="case-tag" style="background:#fef2f2;color:#991b1b">Palliative Care</span>
+          </div>
+          <div class="case-issue" style="border-color:#ef4444">
+            <div class="case-issue-label" style="color:#ef4444">ประเด็นปัญหาหลัก (Sentinel Event)</div>
+            รพ.มะการักษ์ปฏิเสธ 20:23 น. → แต่กลับ call รับ 22:19 น. ล่าช้า ~2 ชม. ระหว่างที่ผู้ป่วยช็อก / O2sat 68% ไม่มียา Tazocin ที่ รพ.เจ้าคุณฯ ผู้ป่วย D/C by Dead 6 พ.ค. 69
+          </div>
+          <div class="case-outcome" style="background:#fef2f2;color:#991b1b">
+            ❌ เสียชีวิต 6 พ.ค. 69 เวลา 03:00 น.
+          </div>
+          <button class="rca-btn" style="border-color:#fca5a5;background:#fef2f2;color:#ef4444">🔍 ดู RCA วิเคราะห์รายละเอียด</button>
+        </div>
+      </div>
+
+      <!-- CASE 4 -->
+      <div class="case-card" onclick="openRCA(4)">
+        <div class="case-header" style="background:linear-gradient(135deg,#f0fdf4,#fefce8)">
+          <div>
+            <div class="case-num" style="color:#22c55e">เคสที่ 4 · 29 เม.ย. 2569</div>
+            <div class="case-dx">Neonatal Sepsis</div>
+            <div class="case-date">ด.ญ.เมชา (กะเหรี่ยง) · HN 0144289</div>
+          </div>
+          <div class="severity-badge" style="background:#f0fdf4;color:#15803d">🟢 แก้ไขได้</div>
+        </div>
+        <div class="case-body">
+          <div class="case-row">
+            <span class="case-tag" style="background:#fce7f3;color:#db2777">🏥 รพ.พหลฯ ชะลอ</span>
+            <span class="case-tag" style="background:#fefce8;color:#92400e">ปัญหาสิทธิ/ยังไม่แจ้งเกิด</span>
+            <span class="case-tag" style="background:#f0fdf4;color:#15803d">รพ.พหลฯ รับได้</span>
+          </div>
+          <div class="case-issue" style="border-color:#f59e0b;background:#fefce8">
+            <div class="case-issue-label" style="color:#f59e0b">ประเด็นปัญหาหลัก</div>
+            ทารกยังไม่มีสูติบัตร ยังไม่มีสิทธิใดๆ รพ.พหลฯ ให้ซื้อสิทธิก่อนแต่แก้ไขได้ ส่งรถออกได้ในที่สุด ประเด็นคือ ระบบสิทธิทารกใหม่เกิดยังไม่มีช่องทางฉุกเฉิน
+          </div>
+          <div class="case-outcome" style="background:#f0fdf4;color:#15803d">
+            ✅ Refer รพ.พหลฯ NICU ได้สำเร็จ
+          </div>
+          <button class="rca-btn" style="border-color:#86efac;background:#f0fdf4;color:#15803d">🔍 ดู RCA วิเคราะห์รายละเอียด</button>
+        </div>
+      </div>
+
+      <!-- CASE 5 -->
+      <div class="case-card" onclick="openRCA(5)" style="grid-column:1/-1">
+        <div class="case-header" style="background:linear-gradient(135deg,#fefce8,#fff7ed)">
+          <div>
+            <div class="case-num" style="color:#f59e0b">เคสที่ 5 · 13 เม.ย. 2569</div>
+            <div class="case-dx">R/O Stroke FAST tract</div>
+            <div class="case-date">นางแก้ว อุ่นเรือน · HN 11277 · รพ.สมเด็จฯ รมณียเขต</div>
+          </div>
+          <div class="severity-badge" style="background:#fefce8;color:#d97706">🟡 จัดการได้</div>
+        </div>
+        <div class="case-body">
+          <div class="case-row">
+            <span class="case-tag" style="background:#fef2f2;color:#991b1b">🏥 รพ.ทองผาภูมิ ปฏิเสธ</span>
+            <span class="case-tag" style="background:#fefce8;color:#92400e">ทันเวลา → redirect</span>
+            <span class="case-tag" style="background:#f0fdf4;color:#15803d">รพ.พหลฯ รับ</span>
+            <span class="case-tag" style="background:#eff6ff;color:#3b82f6">FAST Stroke</span>
+          </div>
+          <div class="case-issue" style="border-color:#f59e0b;background:#fefce8">
+            <div class="case-issue-label" style="color:#f59e0b">ประเด็นปัญหาหลัก</div>
+            รพ.ทองผาภูมิ consult แล้วให้ Refer พหลฯ แทน เนื่องจากยังทันเวลา Window period ของ Stroke FAST ประเด็นคือ ทำไม รพ.แม่ข่ายตามสายส่ง (รพ.ทองผาภูมิ) ไม่สามารถรับได้ ควรมี protocol ชัดเจน
+          </div>
+          <div class="case-outcome" style="background:#f0fdf4;color:#15803d">
+            ✅ Refer รพ.พหลฯ สำเร็จ — ทัน Window Period
+          </div>
+          <button class="rca-btn" style="border-color:#fde68a;background:#fefce8;color:#d97706">🔍 ดู RCA วิเคราะห์รายละเอียด</button>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- end tab-case -->
+
+</div><!-- end content -->
+
+
+<!-- ══════════════════════════════════
+     RCA MODALS
+══════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeRCA(event)">
+<div class="modal" id="modalBox">
+
+  <!-- Case 1 RCA -->
+  <div id="rca-1" class="rca-content" style="display:none">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">🔍 RCA — เคสที่ 1: Stroke Non Fast</div>
+        <div class="modal-sub">นายแผน ทองอิน | 22 เม.ย. 69 | รพ.เจ้าคุณไพบูลย์พนมทวน → รพ.ค่ายสุรสีห์ (ปฏิเสธ)</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#fce7f3;color:#db2777">📅 Story Timeline</span>
+        <div class="modal-tl">
+          <div class="modal-tl-item"><div class="modal-tl-time">16:42 น.</div><div class="modal-tl-text">ผู้ป่วยชาย 50 ปี มา รพ. แขนขาซ้ายอ่อนแรง พูดไม่ชัด 5 ชม. (สิทธิ UC รพ.ค่ายสุรสีห์)</div></div>
+          <div class="modal-tl-item highlight"><div class="modal-tl-time">16:53 น.</div><div class="modal-tl-text">โทรประสาน รพ.ค่ายฯ → ให้ส่งข้อมูลทาง Line</div></div>
+          <div class="modal-tl-item highlight"><div class="modal-tl-time">17:02 น.</div><div class="modal-tl-text">🔴 รพ.ค่ายฯ แจ้งทาง Line ว่า "เตียงเต็ม รบกวนติดต่อพรุ่งนี้"</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">18:20 น.</div><div class="modal-tl-text">แพทย์ complete ใบ Refer → โทรซ้ำ รพ.ค่ายฯ ยืนยัน "เตียงเต็ม ให้ Admit ที่ รพ.เจ้าคุณฯ หรือโทร รพ.พหลฯ"</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">18:25 น.</div><div class="modal-tl-text">โทร รพ.พหลฯ → ให้ติดต่อ รพ.มะการักษ์</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">18:38 น.</div><div class="modal-tl-text">โทร รพ.มะการักษ์ → ขอ Consult แพทย์</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">18:57 น.</div><div class="modal-tl-text">รพ.มะการักษ์รับ → ทำ CT ถ้าปกติส่งคืน รพ.ค่ายฯ</div></div>
+          <div class="modal-tl-item highlight"><div class="modal-tl-time">22:34 น.</div><div class="modal-tl-text">🔴 ผล CT: Acute Left Basal Ganglia Hemorrhage</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">23 เม.ย.</div><div class="modal-tl-text">Admit Stroke Unit รพ.มะการักษ์ | ประสาน รพ.พระมงกุฎ (เตียงเต็ม)</div></div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#fef2f2;color:#991b1b">🐟 Fishbone Analysis</span>
+        <div class="fishbone-head">ปัญหาหลัก: รพ.ค่ายสุรสีห์ปฏิเสธรับผู้ป่วยในสิทธิของตน ทำให้ล่าช้า 2+ ชั่วโมง</div>
+        <div class="fishbone-grid">
+          <div class="fishbone-cell" style="background:#fce7f3">
+            <div class="fishbone-cat" style="color:#db2777">🏛 Policy</div>
+            <div class="fishbone-item">ไม่มี Protocol กรณีเตียง รพ.สิทธิเต็ม</div>
+            <div class="fishbone-item">ไม่มีผู้รับผิดชอบตัดสินใจเร่งด่วน</div>
+            <div class="fishbone-item">ขาดแนวทาง Escalation ระดับ สสจ.</div>
+          </div>
+          <div class="fishbone-cell" style="background:#eff6ff">
+            <div class="fishbone-cat" style="color:#3b82f6">📋 Procedure</div>
+            <div class="fishbone-item">ใช้ Line แทนโทรศัพท์ → ช้า ไม่เร่งด่วน</div>
+            <div class="fishbone-item">ไม่มีช่องทาง escalate เมื่อถูกปฏิเสธ</div>
+            <div class="fishbone-item">ต้องโทรหลายทอดกว่าจะได้ รพ.ปลายทาง</div>
+          </div>
+          <div class="fishbone-cell" style="background:#f5f3ff">
+            <div class="fishbone-cat" style="color:#8b5cf6">👥 People</div>
+            <div class="fishbone-item">รพ.ค่ายฯ แจ้งทาง Line ว่า "ติดต่อพรุ่งนี้"</div>
+            <div class="fishbone-item">แพทย์เวรไม่มีอำนาจ override</div>
+            <div class="fishbone-item">ขาด Case Manager ประสาน real-time</div>
+          </div>
+          <div class="fishbone-cell" style="background:#fefce8">
+            <div class="fishbone-cat" style="color:#f59e0b">🔧 Resources</div>
+            <div class="fishbone-item">รพ.ค่ายฯ เตียง Neuro เต็มจริง</div>
+            <div class="fishbone-item">ไม่มีระบบ Real-time Bed Tracking</div>
+            <div class="fishbone-item">รพ.ในระแวงไม่มี Bed Monitor ร่วมกัน</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#f5f3ff;color:#8b5cf6">💬 Voice of Staff</span>
+        <div class="voice-box">"รพ.ค่ายฯ แจ้งเตียงเต็ม ทีมรู้สึกไม่มีทางเลือก ต้องหา รพ.ใหม่เอง โดยไม่มี Protocol ชัดเจนว่าต้องทำอะไรต่อ"</div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#fefce8;color:#92400e">🧀 Swiss Cheese</span>
+        <div class="cheese-grid">
+          <div class="cheese-item"><div class="cheese-icon">📵</div><div>ไม่มีระบบ Real-time Bed Availability ของ รพ.แม่ข่าย</div></div>
+          <div class="cheese-item"><div class="cheese-icon">📝</div><div>ไม่มี Protocol เมื่อ รพ.สิทธิเต็ม — ใครตัดสินใจ?</div></div>
+          <div class="cheese-item"><div class="cheese-icon">⏰</div><div>เกิดช่วงนอกเวลา — ผู้บริหารไม่รับทราบทันที</div></div>
+          <div class="cheese-item"><div class="cheese-icon">📱</div><div>ใช้ Line เป็นช่องทางหลัก ล่าช้ากว่าโทรศัพท์</div></div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#f0fdf4;color:#15803d">✅ Creative Solutions</span>
+        <div class="solution-list">
+          <div class="solution-item"><div class="sol-num">1</div><div><div class="sol-text">จัดทำ MOU กับ รพ.ค่ายสุรสีห์ กำหนด Protocol เมื่อเตียงเต็ม และกำหนดผู้ประสาน Hotline ระดับผู้บริหาร</div><div class="sol-who">ผู้รับผิดชอบ: ผอ.รพ. / งานเครือข่าย</div></div></div>
+          <div class="solution-item"><div class="sol-num">2</div><div><div class="sol-text">แจ้ง สสจ.กาญจนบุรี เพื่อประสาน Bed Coordination Center ระดับจังหวัด</div><div class="sol-who">ผู้รับผิดชอบ: ผอ.รพ.</div></div></div>
+          <div class="solution-item"><div class="sol-num">3</div><div><div class="sol-text">ระหว่างรอระบบ: กำหนดแผน Backup Refer สำหรับ Stroke ล่วงหน้า (รพ.มะการักษ์ เป็น 2nd line)</div><div class="sol-who">ผู้รับผิดชอบ: แพทย์เวร / หัวหน้าพยาบาล</div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Case 2 RCA -->
+  <div id="rca-2" class="rca-content" style="display:none">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">🔍 RCA — เคสที่ 2: AKI c AGE</div>
+        <div class="modal-sub">Mr.NAING | 21 พ.ค. 69 | รพ.เจ้าคุณฯ → รพ.มะการักษ์ (ปฏิเสธ)</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#eff6ff;color:#3b82f6">📅 Story Timeline</span>
+        <div class="modal-tl">
+          <div class="modal-tl-item"><div class="modal-tl-time">แรกรับ</div><div class="modal-tl-text">ชายพม่า 26 ปี อาเจียน 100+ ครั้ง อ่อนเพลีย ประวัติใช้ Amphetamine ผล Lab: Cr 3.01, eGFR 27.29, Na 129</div></div>
+          <div class="modal-tl-item highlight"><div class="modal-tl-time">11:20 น.</div><div class="modal-tl-text">ประสาน รพ.มะการักษ์ ส่งเอกสาร + Lab ทาง Line</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">11:44 น.</div><div class="modal-tl-text">รพ.มะการักษ์ call กลับ สอบถามอาการเพิ่ม</div></div>
+          <div class="modal-tl-item highlight"><div class="modal-tl-time">11:48 น.</div><div class="modal-tl-text">🔴 รพ.มะการักษ์แจ้ง "Admit ที่ รพ.เจ้าคุณฯ ให้ IV ต่อ"</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">11:52 น.</div><div class="modal-tl-text">รพ.มะการักษ์ระบุ "ถ้า Lab แย่ลง / BP Drop / ต้อง HD ติดต่อกลับ"</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">22 เม.ย.</div><div class="modal-tl-text">✅ Lab ปกติ Cr 0.81 D/C 14:00 น.</div></div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#fef2f2;color:#991b1b">🐟 Fishbone Analysis</span>
+        <div class="fishbone-head">ปัญหาหลัก: แพทย์ รพ.แม่ข่ายปฏิเสธ AKI Stage 3 ให้ดูแลที่ รพช. ทั้งที่มีความเสี่ยง HD</div>
+        <div class="fishbone-grid">
+          <div class="fishbone-cell" style="background:#fce7f3">
+            <div class="fishbone-cat" style="color:#db2777">🏛 Policy</div>
+            <div class="fishbone-item">ไม่มีเกณฑ์ชัดเจน AKI ระดับใดที่ต้อง Refer</div>
+            <div class="fishbone-item">ไม่มีผู้ตรวจสอบการปฏิเสธ consult</div>
+          </div>
+          <div class="fishbone-cell" style="background:#eff6ff">
+            <div class="fishbone-cat" style="color:#3b82f6">📋 Procedure</div>
+            <div class="fishbone-item">Consult ทาง Line ทำให้บริบทขาดหาย</div>
+            <div class="fishbone-item">ขาดการ Escalate ถึงระดับผู้บริหาร</div>
+          </div>
+          <div class="fishbone-cell" style="background:#fefce8">
+            <div class="fishbone-cat" style="color:#f59e0b">🌍 ปัจจัยอื่น</div>
+            <div class="fishbone-item">ผู้ป่วยต่างด้าว — อาจกระทบการตัดสินใจ</div>
+            <div class="fishbone-item">ไม่มีล่ามแพทย์อย่างเป็นทางการ</div>
+          </div>
+          <div class="fishbone-cell" style="background:#f5f3ff">
+            <div class="fishbone-cat" style="color:#8b5cf6">👥 People</div>
+            <div class="fishbone-item">แพทย์เวรรพ.เจ้าคุณฯ ไม่ทราบขั้นตอน escalate</div>
+            <div class="fishbone-item">ผู้ป่วยให้ประวัติอาจไม่ครบ (ภาษาต่างด้าว)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#f5f3ff;color:#8b5cf6">💬 Voice of Staff</span>
+        <div class="voice-box">"ผู้ป่วยให้ประวัติว่าอาเจียน 100+ ครั้ง แต่เราไม่แน่ใจว่าจริงแค่ไหน เพราะเขาเป็นต่างด้าว ทีมทำตามที่แพทย์ รพ.มะการักษ์แนะนำ และผู้ป่วยก็ดีขึ้นจริง"</div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#fefce8;color:#92400e">🧀 Swiss Cheese</span>
+        <div class="cheese-grid">
+          <div class="cheese-item"><div class="cheese-icon">📋</div><div>ไม่มีเกณฑ์ชัดเจน AKI Stage ที่ต้อง Refer ปล่อยให้แพทย์ตัดสินใจเองทั้งหมด</div></div>
+          <div class="cheese-item"><div class="cheese-icon">🌐</div><div>ไม่มีระบบล่ามภาษาพม่าอย่างเป็นทางการ อาจทำให้ประวัติไม่ครบ</div></div>
+          <div class="cheese-item"><div class="cheese-icon">📞</div><div>ขาดกลไก escalate เมื่อแพทย์แม่ข่ายปฏิเสธ consult แล้ว</div></div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#f0fdf4;color:#15803d">✅ Creative Solutions</span>
+        <div class="solution-list">
+          <div class="solution-item"><div class="sol-num">1</div><div><div class="sol-text">จัดทำ Clinical Criteria AKI ที่ต้อง Refer (Cr >3 + eGFR <30 + ปัสสาวะน้อย = Refer บังคับ) และแจ้ง รพ.แม่ข่ายเป็น Protocol</div><div class="sol-who">ผู้รับผิดชอบ: แพทย์ ศ.นพ. / คณะกรรมการ PCT</div></div></div>
+          <div class="solution-item"><div class="sol-num">2</div><div><div class="sol-text">จัดหาล่ามภาษาพม่า (อาสาสมัครหรือ App แปลภาษา) สำหรับเคสฉุกเฉิน</div><div class="sol-who">ผู้รับผิดชอบ: งานสังคมสงเคราะห์</div></div></div>
+          <div class="solution-item"><div class="sol-num">3</div><div><div class="sol-text">กำหนดให้แพทย์เวรรายงาน ผอ. ทุกครั้งที่ถูกปฏิเสธ consult จากแม่ข่าย ภายใน 30 นาที</div><div class="sol-who">ผู้รับผิดชอบ: หัวหน้าแพทย์เวร</div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Case 3 RCA -->
+  <div id="rca-3" class="rca-content" style="display:none">
+    <div class="modal-header" style="border-bottom:2px solid #fca5a5">
+      <div>
+        <div class="modal-title" style="color:#ef4444">🚨 RCA — เคสที่ 3: Sentinel Event — เสียชีวิต</div>
+        <div class="modal-sub">นายสำอาง ฉัตรแก้ว 80 ปี | 2 พ.ค. 69 | Pneumonia + Septic Shock | รพ.มะการักษ์ ปฏิเสธ</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:#991b1b;font-weight:600">
+        ⚠️ เคสนี้เข้าเกณฑ์ Sentinel Event — ผู้บริหารรับทราบแล้ว (แพทย์เวรโทรแจ้ง ผอ. เวลา 20:40 น.)
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#fef2f2;color:#991b1b">📅 Story Timeline</span>
+        <div class="modal-tl">
+          <div class="modal-tl-item"><div class="modal-tl-time">16:40 น.</div><div class="modal-tl-text">ชาย 80 ปี Palliative มา รพ. เหนื่อย ซึม ไข้ ไอ | O2sat 68% RA | E2M1V1 | DTX 16 mg%</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">16:44 น.</div><div class="modal-tl-text">ให้การรักษา: HFNC, ATB, 50% Glucose, CXR — รอ Lab (เจาะได้แค่ CBC)</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">18:00 น.</div><div class="modal-tl-text">Plan Refer รพ.มะการักษ์ (ต้องการ Tazocin — รพ.เจ้าคุณฯ ไม่มียา)</div></div>
+          <div class="modal-tl-item highlight"><div class="modal-tl-time">18:30 น.</div><div class="modal-tl-text">🔴 BP drop 79/82 → Load NSS 500 ml → BP กลับมา 122/75 เวลา 19:15 น.</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">19:16 น.</div><div class="modal-tl-text">ประสาน รพ.มะการักษ์ ส่งเอกสาร + Film ทาง Line</div></div>
+          <div class="modal-tl-item highlight"><div class="modal-tl-time">20:23 น.</div><div class="modal-tl-text">🔴 รพ.มะการักษ์แจ้ง "แพทย์ไม่รับ ให้รักษาที่ รพ.เจ้าคุณฯ ด้วยยาที่มี"</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">20:40 น.</div><div class="modal-tl-text">แพทย์เวรโทรแจ้ง ผอ. รับทราบปัญหา Refer</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">20:50 น.</div><div class="modal-tl-text">พยาบาล Incharge ปรึกษา รพ.มะการักษ์เรื่องยา Tazocin → ขอให้แพทย์โทรตรง</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">21:36 น.</div><div class="modal-tl-text">แพทย์เวรโทรหา นพ.พีรเชษฐ์ โดยตรง</div></div>
+          <div class="modal-tl-item highlight"><div class="modal-tl-time">22:19 น.</div><div class="modal-tl-text">🟢 รพ.มะการักษ์โทรกลับ "รับ Refer" (หลังปฏิเสธมา 1 ชม. 56 นาที)</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">22:30 น.</div><div class="modal-tl-text">รถ Refer ออก | Admit 2–6 พ.ค.</div></div>
+          <div class="modal-tl-item highlight"><div class="modal-tl-time">6 พ.ค. 03:00</div><div class="modal-tl-text">❌ D/C by Dead</div></div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#fef2f2;color:#991b1b">🐟 Fishbone Analysis</span>
+        <div class="fishbone-head">ปัญหาหลัก: ปฏิเสธ Refer ผู้ป่วย Septic Shock / O2sat 68% ทำให้ล่าช้า ~2 ชม. ก่อนเปลี่ยนใจรับ</div>
+        <div class="fishbone-grid">
+          <div class="fishbone-cell" style="background:#fef2f2">
+            <div class="fishbone-cat" style="color:#ef4444">🏛 Policy</div>
+            <div class="fishbone-item">ไม่มีเกณฑ์ห้ามปฏิเสธ Septic Shock / O2sat ต่ำ</div>
+            <div class="fishbone-item">ผู้ป่วย Palliative อาจทำให้แพทย์ลังเลรับ</div>
+            <div class="fishbone-item">ขาด Protocol ยา Tazocin ขาดแล้วทำอย่างไร</div>
+          </div>
+          <div class="fishbone-cell" style="background:#eff6ff">
+            <div class="fishbone-cat" style="color:#3b82f6">📋 Procedure</div>
+            <div class="fishbone-item">ใช้ Line ทำให้ไม่รู้สึกถึงความเร่งด่วน</div>
+            <div class="fishbone-item">ไม่มี Fast Track กรณี Septic Shock</div>
+            <div class="fishbone-item">ไม่มียา Tazocin → ต้องรอ consult แทน</div>
+          </div>
+          <div class="fishbone-cell" style="background:#f5f3ff">
+            <div class="fishbone-cat" style="color:#8b5cf6">👥 People</div>
+            <div class="fishbone-item">แพทย์ รพ.มะการักษ์ไม่รับโดยไม่ระบุเหตุผลชัดเจน</div>
+            <div class="fishbone-item">แพทย์เวรรอ ผอ. นาน → ล่าช้าการ escalate</div>
+            <div class="fishbone-item">ต้องโทรหาแพทย์ส่วนตัวโดยตรงถึงจะได้ผล</div>
+          </div>
+          <div class="fishbone-cell" style="background:#fefce8">
+            <div class="fishbone-cat" style="color:#f59e0b">🔧 Resources</div>
+            <div class="fishbone-item">ขาดยา Tazocin ใน รพช. — ระบบยา Emergency ไม่ครบ</div>
+            <div class="fishbone-item">ไม่มี Hotline ผู้บริหาร รพ.แม่ข่าย</div>
+            <div class="fishbone-item">ไม่มี Ambulance พร้อมออกขณะ BP drop</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#f5f3ff;color:#8b5cf6">💬 Voice of Staff</span>
+        <div class="voice-box">"เราพยายามทุกทาง ทั้ง Line ทั้งโทร แต่ รพ.มะการักษ์บอกว่าไม่รับ จนต้องให้แพทย์เวรโทรตรง ซึ่งกว่าจะได้ผลก็เกือบ 2 ชั่วโมง ตอนนั้นคนไข้ O2sat ต่ำมาก เราทำได้แค่ประคอง"</div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#fefce8;color:#92400e">🧀 Swiss Cheese (ช่องโหว่ระบบ)</span>
+        <div class="cheese-grid">
+          <div class="cheese-item"><div class="cheese-icon">💊</div><div>ไม่มียา Tazocin (Piperacillin/Tazobactam) ใน รพช. ทำให้ต้องรีบ Refer แต่กลับถูกปฏิเสธ</div></div>
+          <div class="cheese-item"><div class="cheese-icon">📵</div><div>ไม่มีช่องทาง Fast Track สำหรับ Septic Shock / Critical Patient</div></div>
+          <div class="cheese-item"><div class="cheese-icon">📋</div><div>ไม่มีเกณฑ์ว่าเคสใดที่ รพ.แม่ข่าย "ห้ามปฏิเสธ" แม้เตียงจะเต็ม</div></div>
+          <div class="cheese-item"><div class="cheese-icon">🏥</div><div>ผู้ป่วย Palliative แต่ยังมีศักยภาพรักษา (Sepsis Treatable) — ขาด Palliative Goal of Care ชัดเจน</div></div>
+          <div class="cheese-item"><div class="cheese-icon">⏰</div><div>การ escalate ถึงผู้บริหารเกิดหลังปฏิเสธ 17 นาที แต่กว่าจะได้ผลต้องใช้เวลา 2 ชม.</div></div>
+          <div class="cheese-item"><div class="cheese-icon">📞</div><div>การแก้ไขสำเร็จเพราะโทรตรงถึงแพทย์ส่วนตัว ไม่ใช่ระบบ — แสดงว่าระบบ formal ล้มเหลว</div></div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#f0fdf4;color:#15803d">✅ Creative Solutions (เร่งด่วน)</span>
+        <div class="solution-list">
+          <div class="solution-item"><div class="sol-num">1</div><div><div class="sol-text">📋 จัดทำ "ทะเบียนยาฉุกเฉินที่ รพช.ขาด" และขอ Standing Order ยา Emergency จาก รพ.แม่ข่าย รวมถึง Tazocin</div><div class="sol-who">ผู้รับผิดชอบ: เภสัชกร / ผอ.รพ.</div></div></div>
+          <div class="solution-item"><div class="sol-num">2</div><div><div class="sol-text">🚨 เสนอ สสจ.กำหนดเกณฑ์ "ห้ามปฏิเสธ" สำหรับ Septic Shock / Respiratory Failure / O2sat &lt;90% — Refer ทันทีโดยไม่รอ consult</div><div class="sol-who">ผู้รับผิดชอบ: ผอ.รพ. / สสจ.กาญจนบุรี</div></div></div>
+          <div class="solution-item"><div class="sol-num">3</div><div><div class="sol-text">📞 จัดทำ Hotline ผู้บริหาร รพ.มะการักษ์ และ รพ.ค่ายสุรสีห์ สำหรับ escalate ด่วนภายใน 15 นาที</div><div class="sol-who">ผู้รับผิดชอบ: ผอ.รพ. (ติดต่อโดยตรง)</div></div></div>
+          <div class="solution-item"><div class="sol-num">4</div><div><div class="sol-text">🏥 ทบทวน Palliative Goal of Care ของผู้ป่วย — ควรมีเอกสาร Advance Care Plan ชัดเจนก่อน Septic ขึ้น</div><div class="sol-who">ผู้รับผิดชอบ: ทีม Palliative / PCT</div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Case 4 RCA -->
+  <div id="rca-4" class="rca-content" style="display:none">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">🔍 RCA — เคสที่ 4: Neonatal Sepsis</div>
+        <div class="modal-sub">ด.ญ.เมชา (กะเหรี่ยง) | 29 เม.ย. 69 | รพ.สังขละบุรี → รพ.พหลฯ (ชะลอ — ปัญหาสิทธิ)</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#f0fdf4;color:#15803d">📅 Story Timeline</span>
+        <div class="modal-tl">
+          <div class="modal-tl-item"><div class="modal-tl-time">08:45 น.</div><div class="modal-tl-text">ทารกหญิงชาติพันธุ์กะเหรี่ยง อายุ 15 วัน ไข้ ตัวเหลือง ไม่ดูดนม ซึม O2sat 91% | CRT 10 วินาที | คลอดที่บ้านด้วยหมอตำแย ยังไม่แจ้งเกิด</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">09:10 น.</div><div class="modal-tl-text">Load NSS + On ETT 3.5 | O2sat ดีขึ้น 100%</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">09:50 น.</div><div class="modal-tl-text">Consult กุมารแพทย์ รพ.พหลฯ (พ.พิมลวรรณ) → มี Order เพิ่ม</div></div>
+          <div class="modal-tl-item highlight"><div class="modal-tl-time">10:37 น.</div><div class="modal-tl-text">🔴 โทรส่งเวร NICU → รพ.พหลฯ ให้ "ซื้อสิทธิก่อนรถออก" เด็กยังไม่มีสูติบัตร</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">ประสาน</div><div class="modal-tl-text">แจ้งญาติให้แจ้งเกิด → ประสานห้องบัตร</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">11:10 น.</div><div class="modal-tl-text">🟢 ห้องบัตรประสาน รพ.พหลฯ แล้ว "ออกรถไปก่อน ส่งเอกสารสิทธิตามหลัง"</div></div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#fef2f2;color:#991b1b">🐟 Fishbone Analysis</span>
+        <div class="fishbone-head">ปัญหาหลัก: ทารกไม่มีสิทธิการรักษา (ยังไม่แจ้งเกิด) ทำให้ รพ.ปลายทางชะลอรับ Refer</div>
+        <div class="fishbone-grid">
+          <div class="fishbone-cell" style="background:#fce7f3">
+            <div class="fishbone-cat" style="color:#db2777">🏛 Policy</div>
+            <div class="fishbone-item">ไม่มี Protocol ฉุกเฉินสำหรับทารกที่ยังไม่มีสูติบัตร</div>
+            <div class="fishbone-item">ระบบสิทธิไม่รองรับกรณีเร่งด่วนก่อนแจ้งเกิด</div>
+          </div>
+          <div class="fishbone-cell" style="background:#eff6ff">
+            <div class="fishbone-cat" style="color:#3b82f6">📋 Procedure</div>
+            <div class="fishbone-item">ขั้นตอนแจ้งเกิด → ซื้อสิทธิ → Refer ล่าช้า</div>
+            <div class="fishbone-item">ไม่มีช่องทาง "ออกรถก่อน ทำสิทธิทีหลัง" อย่างเป็นทางการ</div>
+          </div>
+          <div class="fishbone-cell" style="background:#fefce8">
+            <div class="fishbone-cat" style="color:#f59e0b">🌍 บริบทพื้นที่</div>
+            <div class="fishbone-item">พื้นที่ชายแดน ชาติพันธุ์ — คลอดที่บ้าน ไม่มีระบบทะเบียน</div>
+            <div class="fishbone-item">ครอบครัวไม่รู้ขั้นตอนแจ้งเกิดทันที</div>
+          </div>
+          <div class="fishbone-cell" style="background:#f5f3ff">
+            <div class="fishbone-cat" style="color:#8b5cf6">👥 People</div>
+            <div class="fishbone-item">ห้องบัตรต้องทำงานเร่งด่วนนอก routine</div>
+            <div class="fishbone-item">ทีมพยาบาลต้องประสานหลายหน่วยงานพร้อมกัน</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#fefce8;color:#92400e">🧀 Swiss Cheese</span>
+        <div class="cheese-grid">
+          <div class="cheese-item"><div class="cheese-icon">🆔</div><div>ทารกคลอดที่บ้าน ไม่มีสูติบัตร → ระบบสิทธิไม่รองรับกรณีนี้อย่างรวดเร็ว</div></div>
+          <div class="cheese-item"><div class="cheese-icon">🏔</div><div>พื้นที่ห่างไกล ชายแดน กลุ่มชาติพันธุ์ — มีช่องว่างระบบทะเบียนราษฎร์</div></div>
+          <div class="cheese-item"><div class="cheese-icon">📋</div><div>ไม่มี Fast Track สิทธิฉุกเฉินสำหรับทารกแรกเกิดที่ยังไม่แจ้งเกิด</div></div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#f0fdf4;color:#15803d">✅ Creative Solutions</span>
+        <div class="solution-list">
+          <div class="solution-item"><div class="sol-num">1</div><div><div class="sol-text">ประสาน สปสช. เพื่อขอ Protocol "สิทธิฉุกเฉินทารกแรกเกิด 72 ชั่วโมง" ก่อนสูติบัตร</div><div class="sol-who">ผู้รับผิดชอบ: ผอ.รพ. / งานประกันสุขภาพ</div></div></div>
+          <div class="solution-item"><div class="sol-num">2</div><div><div class="sol-text">จัดทำ SOP กรณีทารกกลุ่มชาติพันธุ์ไม่มีสูติบัตร — ให้ห้องบัตรมีอำนาจออกรถก่อนแล้วทำสิทธิตามหลัง</div><div class="sol-who">ผู้รับผิดชอบ: หัวหน้างานเวชระเบียน</div></div></div>
+          <div class="solution-item"><div class="sol-num">3</div><div><div class="sol-text">ประสาน อปท./ที่ว่าการอำเภอ จัดระบบแจ้งเกิดสำหรับกลุ่มชาติพันธุ์ชายแดนให้รวดเร็วขึ้น</div><div class="sol-who">ผู้รับผิดชอบ: งานสังคมสงเคราะห์ / PCU</div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Case 5 RCA -->
+  <div id="rca-5" class="rca-content" style="display:none">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">🔍 RCA — เคสที่ 5: R/O Stroke FAST tract</div>
+        <div class="modal-sub">นางแก้ว อุ่นเรือน | 13 เม.ย. 69 | รพ.สมเด็จฯ รมณียเขต → รพ.ทองผาภูมิ (ปฏิเสธ) → รพ.พหลฯ</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#fefce8;color:#92400e">📅 Story Timeline</span>
+        <div class="modal-tl">
+          <div class="modal-tl-item"><div class="modal-tl-time">แรกรับ</div><div class="modal-tl-text">R/O Stroke FAST tract ผู้หญิง UC รพ.สมเด็จฯ รมณียเขต</div></div>
+          <div class="modal-tl-item highlight"><div class="modal-tl-time">Consult</div><div class="modal-tl-text">โทร รพ.ทองผาภูมิ (แม่ข่าย) → แจ้งว่าสามารถไปถึง รพ.พหลฯ ทัน Window Period</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">แก้ไข</div><div class="modal-tl-text">รพ.ทองผาภูมิ ให้ Refer รพ.พหลฯ โดยตรง → ผลลัพธ์ดี</div></div>
+          <div class="modal-tl-item"><div class="modal-tl-time">ผลลัพธ์</div><div class="modal-tl-text">✅ Refer รพ.พหลฯ สำเร็จ ทัน Window Period FAST Stroke</div></div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#fef2f2;color:#991b1b">🐟 Fishbone Analysis</span>
+        <div class="fishbone-head">ปัญหาหลัก: รพ.แม่ข่ายสายปกติ (รพ.ทองผาภูมิ) ไม่สามารถรับ Stroke FAST ได้ — ต้อง redirect</div>
+        <div class="fishbone-grid">
+          <div class="fishbone-cell" style="background:#fce7f3">
+            <div class="fishbone-cat" style="color:#db2777">🏛 Policy</div>
+            <div class="fishbone-item">ไม่มี Protocol ชัดเจน FAST Stroke ส่งไปที่ใด</div>
+            <div class="fishbone-item">รพ.แม่ข่ายตามสิทธิไม่มีศักยภาพ Stroke FAST</div>
+          </div>
+          <div class="fishbone-cell" style="background:#eff6ff">
+            <div class="fishbone-cat" style="color:#3b82f6">📋 Procedure</div>
+            <div class="fishbone-item">ต้อง consult รพ.ทองผาภูมิก่อน ทำให้เสียเวลา</div>
+            <div class="fishbone-item">ควรมีเส้นทาง Direct Refer รพ.พหลฯ สำหรับ Stroke</div>
+          </div>
+          <div class="fishbone-cell" style="background:#f0fdf4">
+            <div class="fishbone-cat" style="color:#22c55e">✅ จุดที่ดี</div>
+            <div class="fishbone-item">แพทย์ตัดสินใจเร็ว ทัน Window Period</div>
+            <div class="fishbone-item">รพ.ทองผาภูมิ consult แล้วตัดสินใจถูกต้อง</div>
+          </div>
+          <div class="fishbone-cell" style="background:#fefce8">
+            <div class="fishbone-cat" style="color:#f59e0b">🔧 Resources</div>
+            <div class="fishbone-item">รพ.ทองผาภูมิ ไม่มี Stroke Unit / Intervention</div>
+            <div class="fishbone-item">ระยะทางสังขละฯ–พหลฯ ไกล ต้องวางแผนล่วงหน้า</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#fefce8;color:#92400e">🧀 Swiss Cheese</span>
+        <div class="cheese-grid">
+          <div class="cheese-item"><div class="cheese-icon">🗺</div><div>ไม่มี Stroke Fast Track Map ชัดเจนว่าส่งที่ไหนในกรณีต่างๆ</div></div>
+          <div class="cheese-item"><div class="cheese-icon">⏱</div><div>ต้องผ่าน consult รพ.ทองผาภูมิก่อน ทั้งที่ไม่มีศักยภาพรักษา</div></div>
+        </div>
+      </div>
+
+      <div class="rca-section">
+        <span class="rca-section-title" style="background:#f0fdf4;color:#15803d">✅ Creative Solutions</span>
+        <div class="solution-list">
+          <div class="solution-item"><div class="sol-num">1</div><div><div class="sol-text">จัดทำ "Stroke FAST Refer Map" ระดับจังหวัด — กำหนดชัดว่าเคสใดส่งไหน โดยตรงโดยไม่ต้องผ่าน รพ.แม่ข่ายที่ไม่มีศักยภาพ</div><div class="sol-who">ผู้รับผิดชอบ: ผอ.รพ. / สสจ.กาญจนบุรี</div></div></div>
+          <div class="solution-item"><div class="sol-num">2</div><div><div class="sol-text">ฝึก staff ให้รู้จัก Window Period FAST Stroke และ protocol การ bypass แม่ข่ายได้เลย กรณีฉุกเฉิน</div><div class="sol-who">ผู้รับผิดชอบ: หัวหน้าพยาบาล / แพทย์เวร</div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- end modal box -->
+</div><!-- end modal overlay -->
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  function openRCA(n) {
+    document.querySelectorAll('.rca-content').forEach(el => el.style.display = 'none');
+    document.getElementById('rca-' + n).style.display = 'block';
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function closeRCA(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+</script>
+
+</body>
+</html>
