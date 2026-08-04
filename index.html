@@ -13,10 +13,12 @@
 body { font-family: 'Sarabun','Segoe UI',sans-serif; background:#f8f4f0; color:#333; display:flex; min-height:100vh; }
 
 /* SIDEBAR */
-.sidebar { width:220px; background:#fff; border-right:1px solid #ede8e3; flex-shrink:0; display:flex; flex-direction:column; }
-.sidebar-header { padding:20px 18px 14px; border-bottom:1px solid #ede8e3; }
-.sidebar-header h1 { font-size:15px; font-weight:600; color:#5a4a3a; line-height:1.4; }
-.sidebar-header p { font-size:11px; color:#9a8878; margin-top:4px; }
+.sidebar { width:190px; background:#fff; border-right:1px solid #ede8e3; flex-shrink:0; display:flex; flex-direction:column; }
+.sidebar-header { padding:22px 18px 18px; background:linear-gradient(135deg,#fdf1e7 0%,#fdf7ef 100%); border-bottom:1px solid #f0e0cc; position:relative; overflow:hidden; }
+.sidebar-header::before { content:''; position:absolute; top:-30px; right:-30px; width:90px; height:90px; border-radius:50%; background:radial-gradient(circle,#f4c99a55,transparent 70%); }
+.sidebar-header-badge { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#d07040,#e0a070); box-shadow:0 3px 8px rgba(208,112,64,.35); margin-bottom:10px; font-size:16px; position:relative; z-index:1; }
+.sidebar-header h1 { font-size:15.5px; font-weight:800; color:#5a3a24; line-height:1.35; letter-spacing:0.2px; position:relative; z-index:1; }
+.sidebar-header p { font-size:11px; color:#a98a6a; margin-top:5px; line-height:1.5; position:relative; z-index:1; }
 .nav-item { display:flex; align-items:center; gap:10px; padding:13px 18px; font-size:13px; font-weight:500; color:#9a8878; cursor:pointer; border-left:3px solid transparent; transition:all .15s; }
 .nav-item:hover { background:#fdf5ed; color:#5a4a3a; }
 .nav-item.active { background:#fdf5ed; color:#d07040; border-left-color:#d07040; }
@@ -71,7 +73,7 @@ body { font-family: 'Sarabun','Segoe UI',sans-serif; background:#f8f4f0; color:#
 .btn-f { padding:5px 13px; border-radius:20px; border:1.5px solid #ede8e3; font-size:11px; font-family:inherit; cursor:pointer; background:#fff; color:#7a6a5a; }
 .btn-f.active { background:#d07040; border-color:#d07040; color:#fff; }
 .btn-f:hover:not(.active) { background:#fdf5ed; border-color:#d07040; }
-#leafmap, #leafmapActive { height:520px; width:100%; }
+#leafmap, #leafmapActive { height:680px; width:100%; }
 .map-legend-box { padding:12px 16px; border-top:1px solid #f0e8e0; display:flex; align-items:flex-start; gap:26px; flex-wrap:wrap; }
 .ml-group-title { font-size:11px; font-weight:600; color:#7a6a5a; margin-bottom:6px; }
 .ml-item { display:flex; align-items:center; gap:6px; font-size:11px; color:#9a8878; margin-bottom:4px; }
@@ -89,6 +91,7 @@ body { font-family: 'Sarabun','Segoe UI',sans-serif; background:#f8f4f0; color:#
 
 <div class="sidebar">
   <div class="sidebar-header">
+    <div class="sidebar-header-badge">🦟</div>
     <h1>ระบบเฝ้าระวังโรคระบาด</h1>
     <p>รพ.ท่ากระดาน ต.ท่ากระดาน อ.ศรีสวัสดิ์ จ.กาญจนบุรี</p>
   </div>
