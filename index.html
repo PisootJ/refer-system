@@ -3,446 +3,852 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard มาลาเรีย อ.ศรีสวัสดิ์ ปี 2567-2568</title>
+<title>ระบบเฝ้าระวังโรคระบาด รพ.ท่ากระดาน</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Sarabun', 'Segoe UI', sans-serif; background: #f8f4f0; color: #333; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Sarabun','Segoe UI',sans-serif; background:#f8f4f0; color:#333; display:flex; min-height:100vh; }
 
-  .header { background: #fff; padding: 20px 28px 16px; border-bottom: 1px solid #ede8e3; }
-  .header h1 { font-size: 20px; font-weight: 600; color: #5a4a3a; }
-  .header p { font-size: 13px; color: #9a8878; margin-top: 4px; }
+/* SIDEBAR */
+.sidebar { width:220px; background:#fff; border-right:1px solid #ede8e3; flex-shrink:0; display:flex; flex-direction:column; }
+.sidebar-header { padding:20px 18px 14px; border-bottom:1px solid #ede8e3; }
+.sidebar-header h1 { font-size:15px; font-weight:600; color:#5a4a3a; line-height:1.4; }
+.sidebar-header p { font-size:11px; color:#9a8878; margin-top:4px; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:13px 18px; font-size:13px; font-weight:500; color:#9a8878; cursor:pointer; border-left:3px solid transparent; transition:all .15s; }
+.nav-item:hover { background:#fdf5ed; color:#5a4a3a; }
+.nav-item.active { background:#fdf5ed; color:#d07040; border-left-color:#d07040; }
+.nav-icon { font-size:16px; width:20px; text-align:center; }
+.sidebar-footer { margin-top:auto; padding:14px 18px; border-top:1px solid #ede8e3; }
+.refresh-btn { width:100%; background:#d07040; color:#fff; border:none; padding:10px; border-radius:9px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:6px; }
+.refresh-btn:hover { background:#b85f34; }
+.refresh-btn:disabled { background:#e0c8b0; cursor:default; }
+.last-updated { font-size:10px; color:#b09a8a; margin-top:8px; text-align:center; }
+.refresh-msg { font-size:10px; margin-top:6px; text-align:center; padding:6px; border-radius:6px; display:none; }
+.refresh-msg.show { display:block; }
+.refresh-msg.err { background:#fbe8e4; color:#a83e2c; }
+.refresh-msg.ok { background:#e8f5ee; color:#1d7a52; }
 
-  .tabs { display: flex; background: #fff; border-bottom: 1px solid #ede8e3; padding: 0 28px; }
-  .tab { padding: 12px 20px; font-size: 14px; font-weight: 500; cursor: pointer; border-bottom: 3px solid transparent; color: #9a8878; transition: all 0.2s; }
-  .tab.active { color: #d07040; border-bottom-color: #d07040; }
-  .tab:hover:not(.active) { color: #5a4a3a; }
+/* MAIN */
+.main { flex:1; overflow-x:hidden; }
+.page { display:none; padding:24px 28px; }
+.page.active { display:block; }
+.page-header { margin-bottom:20px; }
+.page-header h2 { font-size:18px; font-weight:600; color:#5a4a3a; }
+.page-header p { font-size:12px; color:#9a8878; margin-top:3px; }
 
-  .content { padding: 24px 28px; }
-  .page { display: none; }
-  .page.active { display: block; }
+.kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
+.kpi { background:#fff; border-radius:14px; padding:16px 18px; border:1px solid #ede8e3; }
+.kpi .label { font-size:11px; color:#9a8878; margin-bottom:6px; }
+.kpi .value { font-size:28px; font-weight:700; line-height:1; }
+.kpi .sub { font-size:11px; color:#b09a8a; margin-top:5px; }
+.kpi.orange .value { color:#d07040; }
+.kpi.pink .value { color:#c06080; }
+.kpi.teal .value { color:#2a9d8f; }
+.kpi.blue .value { color:#4080c0; }
 
-  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
-  .kpi { background: #fff; border-radius: 14px; padding: 18px 20px; border: 1px solid #ede8e3; }
-  .kpi .label { font-size: 12px; color: #9a8878; margin-bottom: 6px; }
-  .kpi .value { font-size: 32px; font-weight: 700; line-height: 1; }
-  .kpi .sub { font-size: 12px; color: #b09a8a; margin-top: 5px; }
-  .kpi.teal .value { color: #2a9d8f; }
-  .kpi.orange .value { color: #d07040; }
-  .kpi.pink .value { color: #c06080; }
-  .kpi.blue .value { color: #4080c0; }
+.charts-row { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:18px; }
+.charts-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:18px; }
+.chart-card { background:#fff; border-radius:14px; padding:18px 20px; border:1px solid #ede8e3; }
+.chart-title { font-size:13px; font-weight:600; color:#5a4a3a; margin-bottom:3px; }
+.chart-sub { font-size:11px; color:#b09a8a; margin-bottom:12px; }
+.legend { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; font-size:11px; color:#7a6a5a; }
+.legend span { display:flex; align-items:center; gap:5px; }
+.legend-dot { width:9px; height:9px; border-radius:2px; flex-shrink:0; }
 
-  .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
-  .charts-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-  .chart-card { background: #fff; border-radius: 14px; padding: 20px; border: 1px solid #ede8e3; }
-  .chart-title { font-size: 13px; font-weight: 600; color: #5a4a3a; margin-bottom: 4px; }
-  .chart-sub { font-size: 11px; color: #b09a8a; margin-bottom: 14px; }
+.tambon-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px; }
+.tambon-card { background:#fff; border-radius:12px; padding:14px; border:1px solid #ede8e3; }
+.tambon-name { font-size:11px; color:#9a8878; margin-bottom:5px; }
+.tambon-total { font-size:24px; font-weight:700; color:#d07040; line-height:1; }
+.tambon-bar-bg { height:5px; border-radius:3px; margin-top:8px; background:#f0e8e0; }
+.tambon-bar-fill { height:5px; border-radius:3px; }
 
-  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; font-size: 11px; color: #7a6a5a; }
-  .legend span { display: flex; align-items: center; gap: 5px; }
-  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
-
-  .tambon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-  .tambon-card { background: #fff; border-radius: 12px; padding: 16px; border: 1px solid #ede8e3; }
-  .tambon-name { font-size: 12px; color: #9a8878; margin-bottom: 6px; }
-  .tambon-total { font-size: 28px; font-weight: 700; color: #d07040; line-height: 1; }
-  .tambon-bar-bg { height: 6px; border-radius: 3px; margin-top: 10px; background: #f0e8e0; }
-  .tambon-bar-fill { height: 6px; border-radius: 3px; }
-  .tambon-detail { font-size: 11px; color: #b09a8a; margin-top: 6px; }
-
-  .map-section { background: #fff; border-radius: 14px; border: 1px solid #ede8e3; overflow: hidden; }
-  .map-toolbar { padding: 14px 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid #f0e8e0; }
-  .map-toolbar-label { font-size: 12px; color: #9a8878; font-weight: 500; }
-  .btn-f { padding: 5px 14px; border-radius: 20px; border: 1.5px solid #ede8e3; font-size: 12px; font-family: inherit; cursor: pointer; background: #fff; color: #7a6a5a; transition: all 0.15s; }
-  .btn-f.active { background: #d07040; border-color: #d07040; color: #fff; }
-  .btn-f:hover:not(.active) { background: #fdf5ed; border-color: #d07040; }
-  .map-title-row { padding: 14px 18px 0; }
-  #leafmap { height: 500px; width: 100%; }
-
-  .map-legend-box { padding: 12px 18px; border-top: 1px solid #f0e8e0; display: flex; align-items: flex-start; gap: 28px; flex-wrap: wrap; }
-  .ml-group-title { font-size: 11px; font-weight: 600; color: #7a6a5a; margin-bottom: 6px; }
-  .ml-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #9a8878; margin-bottom: 4px; }
-  .ml-dot { border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.7); }
-  .map-count-badge { background: #fdf5ed; border-radius: 8px; padding: 6px 14px; font-size: 13px; font-weight: 700; color: #d07040; border: 1px solid #f0d8c0; margin-left: auto; }
+.map-section { background:#fff; border-radius:14px; border:1px solid #ede8e3; overflow:hidden; }
+.map-toolbar { padding:12px 16px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; border-bottom:1px solid #f0e8e0; }
+.map-toolbar-label { font-size:11px; color:#9a8878; font-weight:500; }
+.btn-f { padding:5px 13px; border-radius:20px; border:1.5px solid #ede8e3; font-size:11px; font-family:inherit; cursor:pointer; background:#fff; color:#7a6a5a; }
+.btn-f.active { background:#d07040; border-color:#d07040; color:#fff; }
+.btn-f:hover:not(.active) { background:#fdf5ed; border-color:#d07040; }
+#leafmap, #leafmapActive { height:520px; width:100%; }
+.map-legend-box { padding:12px 16px; border-top:1px solid #f0e8e0; display:flex; align-items:flex-start; gap:26px; flex-wrap:wrap; }
+.ml-group-title { font-size:11px; font-weight:600; color:#7a6a5a; margin-bottom:6px; }
+.ml-item { display:flex; align-items:center; gap:6px; font-size:11px; color:#9a8878; margin-bottom:4px; }
+.ml-dot { border-radius:50%; flex-shrink:0; border:2px solid rgba(255,255,255,.7); }
+.map-count-badge { background:#fdf5ed; border-radius:8px; padding:6px 13px; font-size:12px; font-weight:700; color:#d07040; border:1px solid #f0d8c0; margin-left:auto; }
+@keyframes pinPulse {
+  0%   { box-shadow: 0 0 0 0 var(--pulse-color, rgba(212,83,126,0.55)); }
+  70%  { box-shadow: 0 0 0 12px rgba(0,0,0,0); }
+  100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); }
+}
+.pin-blink { animation: pinPulse 1.6s ease-out infinite; }
 </style>
 </head>
 <body>
 
-<div class="header">
-  <h1>📊 Dashboard มาลาเรีย อ.ศรีสวัสดิ์ จ.กาญจนบุรี</h1>
-  <p>ข้อมูลผู้ป่วยไข้มาลาเรีย ปี พ.ศ. 2567–2568 | ระบบรายงาน 506 / THOSXPEPIDEM</p>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h1>ระบบเฝ้าระวังโรคระบาด</h1>
+    <p>รพ.ท่ากระดาน ต.ท่ากระดาน อ.ศรีสวัสดิ์ จ.กาญจนบุรี</p>
+  </div>
+  <div class="nav-item active" onclick="showPage('active', this)"><span class="nav-icon">!</span> พื้นที่กำลังระบาด (active case)</div>
+  <div class="nav-item" onclick="showPage('dengue', this)">ไข้เลือดออก</div>
+  <div class="nav-item" onclick="showPage('malaria', this)">มาลาเรีย</div>
+  <div class="nav-item" onclick="showPage('map', this)">สรุปการระบาด</div>
+  <div class="sidebar-footer">
+    <button class="refresh-btn" id="refreshBtn" onclick="manualRefresh()">รีเฟรชข้อมูล</button>
+    <div class="last-updated" id="lastUpdated">ข้อมูล ณ </div>
+    <div class="refresh-msg" id="refreshMsg"></div>
+  </div>
 </div>
 
-<div class="tabs">
-  <div class="tab active" onclick="showTab('chart',this)">📈 กราฟการระบาด</div>
-  <div class="tab" onclick="showTab('map',this)">🗺 แผนที่การระบาด</div>
-</div>
+<div class="main">
 
-<div class="content">
-
-  <!-- TAB 1 -->
-  <div class="page active" id="tab-chart">
-    <div class="kpi-row">
-      <div class="kpi orange"><div class="label">ผู้ป่วยสะสมทั้งหมด</div><div class="value">86</div><div class="sub">ปี 2567–2568</div></div>
-      <div class="kpi teal"><div class="label">ปี 2567 (ม.ค.–ธ.ค.)</div><div class="value">29</div><div class="sub">ราย</div></div>
-      <div class="kpi blue"><div class="label">ปี 2568 (ม.ค.–พ.ย.)</div><div class="value">57</div><div class="sub">ราย (+97%)</div></div>
-      <div class="kpi pink"><div class="label">สัดส่วน P.vivax</div><div class="value">87%</div><div class="sub">75 จาก 86 ราย</div></div>
+  <!-- PAGE 0: ACTIVE OUTBREAK AREAS -->
+  <div class="page active" id="page-active">
+    <div class="page-header">
+      <h2>พื้นที่กำลังระบาด</h2>
+      <p>สรุปเฉพาะพื้นที่ที่มีสถานะ "active" (ยังควบคุมการระบาดไม่ได้) — จุดเฝ้าระวังเร่งด่วน</p>
     </div>
-
-    <div class="charts-row">
-      <div class="chart-card">
-        <div class="chart-title">จำนวนผู้ป่วยรายเดือน เปรียบเทียบปี 2567 vs 2568</div>
-        <div class="chart-sub">แสดงแนวโน้มการระบาดตามฤดูกาล</div>
-        <div class="legend">
-          <span><span class="legend-dot" style="background:#f4a460"></span>2567</span>
-          <span><span class="legend-dot" style="background:#c06080"></span>2568</span>
-        </div>
-        <div style="position:relative;height:240px">
-          <canvas id="monthlyChart" role="img" aria-label="กราฟเส้นรายเดือนปี 2567 vs 2568">จำนวนผู้ป่วยรายเดือน</canvas>
-        </div>
+    <div class="kpi-row" id="activeKpi"></div>
+    <div class="tambon-grid" id="activeTambonSummary"></div>
+    <div class="map-section">
+      <div class="map-title-row">
+        <div class="chart-title">แผนที่พื้นที่กำลังระบาด (Active Outbreak)</div>
+        <div class="chart-sub" style="margin-bottom:0" id="activeMapSub">เฉพาะหมู่บ้าน/ตำบลที่มีเคสสถานะ active</div>
       </div>
-      <div class="chart-card">
-        <div class="chart-title">สัดส่วนชนิดเชื้อมาลาเรีย</div>
-        <div class="chart-sub">ICD10 Classification</div>
-        <div style="position:relative;height:200px">
-          <canvas id="icdChart" role="img" aria-label="แผนภูมิวงกลมชนิดเชื้อมาลาเรีย">ชนิดเชื้อ</canvas>
-        </div>
-        <div class="legend" style="margin-top:10px">
-          <span><span class="legend-dot" style="background:#f4a460"></span>P.vivax 87%</span>
-          <span><span class="legend-dot" style="background:#c06080"></span>P.falciparum 10%</span>
-          <span><span class="legend-dot" style="background:#9a8878"></span>อื่นๆ 3%</span>
-        </div>
+      <div class="map-toolbar">
+        <span class="map-toolbar-label">โรค:</span>
+        <button class="btn-f active" id="fda-all" onclick="setActiveDisease('all',this)">ทั้งหมด</button>
+        <button class="btn-f" id="fda-dengue" onclick="setActiveDisease('dengue',this)">ไข้เลือดออก</button>
+        <button class="btn-f" id="fda-malaria" onclick="setActiveDisease('malaria',this)">มาลาเรีย</button>
+        <div class="map-count-badge">แสดง <span id="activeMapCount">0</span> ราย</div>
       </div>
-    </div>
-
-    <div class="charts-row-3">
-      <div class="chart-card">
-        <div class="chart-title">ผู้ป่วยแยกตำบล</div>
-        <div class="chart-sub">เฉพาะ อ.ศรีสวัสดิ์ 73 ราย</div>
-        <div style="position:relative;height:220px">
-          <canvas id="tambonChart" role="img" aria-label="กราฟแท่งผู้ป่วยแยกตำบล">ตำบล</canvas>
+      <div id="leafmapActive"></div>
+      <div class="map-legend-box">
+        <div>
+          <div class="ml-group-title">ชนิดโรค</div>
+          <div class="ml-item"><span class="ml-dot" style="width:10px;height:10px;background:#d4537e;display:inline-block"></span>ไข้เลือดออก</div>
+          <div class="ml-item"><span class="ml-dot" style="width:10px;height:10px;background:#ba7517;display:inline-block"></span>มาลาเรีย</div>
         </div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-title">กลุ่มอายุผู้ป่วย</div>
-        <div class="chart-sub">อายุเฉลี่ย 36.5 ปี</div>
-        <div style="position:relative;height:220px">
-          <canvas id="ageChart" role="img" aria-label="กราฟแท่งกลุ่มอายุ">กลุ่มอายุ</canvas>
+        <div>
+          <div class="ml-group-title">ขนาดหมุด</div>
+          <div class="ml-item"><span class="ml-dot" style="width:22px;height:22px;background:#88888888;display:inline-block"></span>5+ ราย</div>
+          <div class="ml-item"><span class="ml-dot" style="width:14px;height:14px;background:#88888888;display:inline-block"></span>1-4 ราย</div>
         </div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-title">เพศผู้ป่วย</div>
-        <div class="chart-sub">รวม 82 ราย (มีข้อมูล)</div>
-        <div style="position:relative;height:200px">
-          <canvas id="genderChart" role="img" aria-label="แผนภูมิวงกลมเพศผู้ป่วย">เพศ</canvas>
+        <div>
+          <div class="ml-group-title">โรงพยาบาล</div>
+          <div class="ml-item"><span class="ml-dot" style="width:10px;height:10px;background:#1d9e75;display:inline-block"></span>รพ.ท่ากระดาน</div>
+          <div class="ml-item"><span class="ml-dot" style="width:10px;height:10px;background:#378add;display:inline-block"></span>รพ.ศุกร์ศิริศรีสวัสดิ์</div>
+          <div class="ml-item"><span class="ml-dot" style="width:10px;height:10px;background:#7f77dd;display:inline-block"></span>รพ.สถานพระบารมี</div>
         </div>
-        <div class="legend" style="margin-top:10px">
-          <span><span class="legend-dot" style="background:#4080c0"></span>ชาย 53 ราย (65%)</span>
-          <span><span class="legend-dot" style="background:#c06080"></span>หญิง 29 ราย (35%)</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="chart-card" style="margin-bottom:4px">
-      <div class="chart-title">เปรียบเทียบผู้ป่วยรายตำบล ปี 2567 vs 2568</div>
-      <div class="chart-sub">3 ตำบลหลักใน อ.ศรีสวัสดิ์</div>
-      <div class="legend">
-        <span><span class="legend-dot" style="background:#f4a460"></span>2567</span>
-        <span><span class="legend-dot" style="background:#c06080"></span>2568</span>
-      </div>
-      <div style="position:relative;height:220px">
-        <canvas id="tambonYearChart" role="img" aria-label="กราฟแท่งตำบลแยกปี">ตำบล x ปี</canvas>
       </div>
     </div>
   </div>
 
-  <!-- TAB 2 : MAP -->
-  <div class="page" id="tab-map">
-    <div class="tambon-grid">
-      <div class="tambon-card">
-        <div class="tambon-name">ต.แม่กระบุง</div>
-        <div class="tambon-total">28</div>
-        <div class="tambon-bar-bg"><div class="tambon-bar-fill" style="width:100%;background:#d07040"></div></div>
-        <div class="tambon-detail">ปี 2567: 4 ราย | ปี 2568: 24 ราย ⬆️</div>
+  <!-- PAGE 1: DENGUE -->
+  <div class="page" id="page-dengue">
+    <div class="page-header">
+      <h2>ไข้เลือดออก (Dengue)</h2>
+      <p>ทะเบียนรับแจ้ง/ส่งต่อผู้ป่วย ปี พ.ศ. 2569</p>
+    </div>
+    <div class="kpi-row" id="dengueKpi"></div>
+    <div class="chart-card" style="margin-bottom:18px">
+      <div class="chart-title">จำนวนผู้ป่วยรายเดือน</div>
+      <div class="chart-sub">ปี 2569 (เม.ย.–ก.ค.)</div>
+      <div style="position:relative;height:220px"><canvas id="dengueMonthly"></canvas></div>
+    </div>
+    <div class="charts-row-3">
+      <div class="chart-card">
+        <div class="chart-title">ผู้ป่วยแยกตำบล</div>
+        <div class="chart-sub">4 ตำบลในพื้นที่รับผิดชอบ</div>
+        <div style="position:relative;height:200px"><canvas id="dengueTambon"></canvas></div>
       </div>
-      <div class="tambon-card">
-        <div class="tambon-name">ต.ท่ากระดาน</div>
-        <div class="tambon-total">24</div>
-        <div class="tambon-bar-bg"><div class="tambon-bar-fill" style="width:86%;background:#e08050"></div></div>
-        <div class="tambon-detail">ปี 2567: 14 ราย | ปี 2568: 10 ราย ⬇️</div>
+      <div class="chart-card">
+        <div class="chart-title">กลุ่มอายุผู้ป่วย</div>
+        <div class="chart-sub"></div>
+        <div style="position:relative;height:200px"><canvas id="dengueAge"></canvas></div>
       </div>
-      <div class="tambon-card">
-        <div class="tambon-name">ต.ด่านแม่แฉลบ</div>
-        <div class="tambon-total">21</div>
-        <div class="tambon-bar-bg"><div class="tambon-bar-fill" style="width:75%;background:#e09060"></div></div>
-        <div class="tambon-detail">ปี 2567: 4 ราย | ปี 2568: 17 ราย ⬆️</div>
+      <div class="chart-card">
+        <div class="chart-title">แหล่งรับแจ้ง</div>
+        <div class="chart-sub">ผู้ป่วยใน / ผู้ป่วยนอก / อื่นๆ</div>
+        <div style="position:relative;height:200px"><canvas id="dengueSource"></canvas></div>
+        <div class="legend" style="margin-top:10px" id="dengueSourceLegend"></div>
       </div>
     </div>
+  </div>
 
-    <div class="map-section">
-      <div class="map-title-row">
-        <div class="chart-title">แผนที่ปักหมุดการระบาดมาลาเรีย อ.ศรีสวัสดิ์</div>
-        <div class="chart-sub" style="margin-bottom:0">ขนาดวงกลม = จำนวนผู้ป่วย | คลิกหมุดเพื่อดูรายละเอียด | พิกัดจาก Wikidata / OpenStreetMap</div>
+  <!-- PAGE 2: MALARIA -->
+  <div class="page" id="page-malaria">
+    <div class="page-header">
+      <h2>มาลาเรีย (Malaria)</h2>
+      <p>ทะเบียนรับแจ้ง/ส่งต่อผู้ป่วย ปี พ.ศ. 2569</p>
+    </div>
+    <div class="kpi-row" id="malariaKpi"></div>
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">จำนวนผู้ป่วยรายเดือน</div>
+        <div class="chart-sub">ปี 2569 (พ.ค.–ก.ค.)</div>
+        <div style="position:relative;height:220px"><canvas id="malariaMonthly"></canvas></div>
       </div>
+      <div class="chart-card">
+        <div class="chart-title">ชนิดเชื้อ</div>
+        <div class="chart-sub">ICD10 / รูปแบบเชื้อ</div>
+        <div style="position:relative;height:180px"><canvas id="malariaDiag"></canvas></div>
+        <div class="legend" style="margin-top:10px" id="malariaDiagLegend"></div>
+      </div>
+    </div>
+    <div class="charts-row-3">
+      <div class="chart-card">
+        <div class="chart-title">ผู้ป่วยแยกตำบล</div>
+        <div class="chart-sub"></div>
+        <div style="position:relative;height:200px"><canvas id="malariaTambon"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">กลุ่มอายุผู้ป่วย</div>
+        <div class="chart-sub"></div>
+        <div style="position:relative;height:200px"><canvas id="malariaAge"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">แหล่งรับแจ้ง</div>
+        <div class="chart-sub"></div>
+        <div style="position:relative;height:200px"><canvas id="malariaSource"></canvas></div>
+        <div class="legend" style="margin-top:10px" id="malariaSourceLegend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: MAP -->
+  <div class="page" id="page-map">
+    <div class="page-header">
+      <h2>แผนที่การระบาด ณ ปัจจุบัน</h2>
+      <p>ปักหมุดรวมไข้เลือดออกและมาลาเรีย แยกรายตำบล/หมู่บ้าน</p>
+    </div>
+    <div class="tambon-grid" id="mapTambonSummary"></div>
+    <div class="map-section">
       <div class="map-toolbar">
-        <span class="map-toolbar-label">ปี:</span>
-        <button class="btn-f active" id="fy-all" onclick="setYear('all',this)">ทั้งหมด</button>
-        <button class="btn-f" id="fy-67" onclick="setYear('67',this)">2567</button>
-        <button class="btn-f" id="fy-68" onclick="setYear('68',this)">2568</button>
-        <span class="map-toolbar-label" style="margin-left:8px">ชนิดเชื้อ:</span>
-        <button class="btn-f active" id="ft-all" onclick="setType('all',this)">ทั้งหมด</button>
-        <button class="btn-f" id="ft-vx" onclick="setType('vivax',this)">P.vivax</button>
-        <button class="btn-f" id="ft-fp" onclick="setType('falciparum',this)">P.falciparum</button>
-        <div class="map-count-badge">แสดง <span id="mapCount">73</span> ราย</div>
+        <span class="map-toolbar-label">โรค:</span>
+        <button class="btn-f active" id="fd-all" onclick="setDisease('all',this)">ทั้งหมด</button>
+        <button class="btn-f" id="fd-dengue" onclick="setDisease('dengue',this)">ไข้เลือดออก</button>
+        <button class="btn-f" id="fd-malaria" onclick="setDisease('malaria',this)">มาลาเรีย</button>
+        <div class="map-count-badge">แสดง <span id="mapCount">0</span> ราย</div>
       </div>
       <div id="leafmap"></div>
       <div class="map-legend-box">
         <div>
-          <div class="ml-group-title">ขนาดหมุด = จำนวนผู้ป่วย</div>
-          <div class="ml-item"><div class="ml-dot" style="width:26px;height:26px;background:#d0704888"></div>9+ ราย</div>
-          <div class="ml-item"><div class="ml-dot" style="width:18px;height:18px;background:#d0704888"></div>5–8 ราย</div>
-          <div class="ml-item"><div class="ml-dot" style="width:12px;height:12px;background:#d0704888"></div>1–4 ราย</div>
+          <div class="ml-group-title">ชนิดโรค</div>
+          <div class="ml-item"><span class="ml-dot" style="width:10px;height:10px;background:#d4537e;display:inline-block"></span>ไข้เลือดออก</div>
+          <div class="ml-item"><span class="ml-dot" style="width:10px;height:10px;background:#ba7517;display:inline-block"></span>มาลาเรีย</div>
         </div>
         <div>
-          <div class="ml-group-title">สีหมุด = ชนิดเชื้อ</div>
-          <div class="ml-item"><div class="ml-dot" style="width:12px;height:12px;background:#d07040"></div>P.vivax</div>
-          <div class="ml-item"><div class="ml-dot" style="width:12px;height:12px;background:#c06080"></div>P.falciparum</div>
-          <div class="ml-item"><div class="ml-dot" style="width:12px;height:12px;background:#9060a0"></div>Mixed</div>
+          <div class="ml-group-title">ขนาดหมุด</div>
+          <div class="ml-item"><span class="ml-dot" style="width:22px;height:22px;background:#88888888;display:inline-block"></span>5+ ราย</div>
+          <div class="ml-item"><span class="ml-dot" style="width:14px;height:14px;background:#88888888;display:inline-block"></span>1-4 ราย</div>
         </div>
         <div>
           <div class="ml-group-title">โรงพยาบาล</div>
-          <div class="ml-item"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#1d9e75;margin-right:2px"></span>รพ.ท่ากระดาน</div>
-          <div class="ml-item"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#378add;margin-right:2px"></span>รพ.ศุกร์ศิริศรีสวัสดิ์</div>
-          <div class="ml-item"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#7f77dd;margin-right:2px"></span>รพ.สถานพระบารมี</div>
+          <div class="ml-item"><span class="ml-dot" style="width:10px;height:10px;background:#1d9e75;display:inline-block"></span>รพ.ท่ากระดาน</div>
+          <div class="ml-item"><span class="ml-dot" style="width:10px;height:10px;background:#378add;display:inline-block"></span>รพ.ศุกร์ศิริศรีสวัสดิ์</div>
+          <div class="ml-item"><span class="ml-dot" style="width:10px;height:10px;background:#7f77dd;display:inline-block"></span>รพ.สถานพระบารมี</div>
         </div>
       </div>
     </div>
   </div>
+
 </div>
 
 <script>
-/* ===== TAB ===== */
-function showTab(name, el) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+const SHEET_ID = "1UirOf1Cxab9PXKjJ-raKjFPAd9POezUhTmPqvhgss78";
+let dengueData = [{"name": "นายสิทธิโชค แหทอง", "age": 17.0, "moo": 1.0, "tambon": "ต.ท่ากระดาน", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "04-28", "refer_to": "รพ.ท่ากระดาน", "status": "done"}, {"name": "นางอำพรรณ บุญบำรุง", "age": 58.0, "moo": 1.0, "tambon": "ต.ท่ากระดาน", "diag": "DF", "source": "ผู้ป่วยใน", "md": "05-10", "refer_to": "รพ.ท่ากระดาน", "status": "done"}, {"name": "นายพิชิต จิตจรัส", "age": 44.0, "moo": 3.0, "tambon": "ต.ท่ากระดาน", "diag": "DF", "source": "ผู้ป่วยนอก", "md": "05-29", "refer_to": "รพ.สต.บ้านบนเขาแก่งเรียง", "status": "done"}, {"name": "นายสาน ขวัญเลิศสิริกุล", "age": 17.0, "moo": 1.0, "tambon": "ต.ท่ากระดาน", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "05-31", "refer_to": "รพ.ท่ากระดาน", "status": "done"}, {"name": "นางสาวแสงรวี กองเกตุ", "age": 19.0, "moo": 2.0, "tambon": "ต.ท่ากระดาน", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "06-12", "refer_to": "รพ.ท่ากระดาน", "status": "done"}, {"name": "นายเรวัตร ตองแก้ว", "age": 57.0, "moo": 3.0, "tambon": "ต.ท่ากระดาน", "diag": "DF", "source": "ผู้ป่วยใน", "md": "06-13", "refer_to": "รพ.สต.บ้านบนเขาแก่งเรียง", "status": "done"}, {"name": "นายกิตติพศ  นิลนวล", "age": 24.0, "moo": 3.0, "tambon": "ต.ท่ากระดาน", "diag": "DF", "source": "ผู้ป่วยนอก", "md": "06-15", "refer_to": "รพ.สต.บ้านบนเขาแก่งเรียง", "status": "done"}, {"name": "นางมณี ปัญญะ", "age": 55.0, "moo": 3.0, "tambon": "ต.ท่ากระดาน", "diag": "DF", "source": "ผู้ป่วยใน", "md": "06-17", "refer_to": "รพ.สต.บ้านบนเขาแก่งเรียง", "status": "done"}, {"name": "นายอันดา (กระเหรี่ยง)", "age": 22.0, "moo": 1.0, "tambon": "ต.ท่ากระดาน", "diag": "DHF", "source": "รพ.พหลฯ", "md": "06-19", "refer_to": "รพ.ท่ากระดาน", "status": "done"}, {"name": "น.ส. พิยดา จิตจรัส", "age": 24.0, "moo": 3.0, "tambon": "ต.ท่ากระดาน", "diag": "DF", "source": "ผู้ป่วยใน", "md": "06-20", "refer_to": "รพ.สต.บ้านบนเขาแก่งเรียง", "status": "done"}, {"name": "นายสมมาตร์ ฤทธิ์มี", "age": 69.0, "moo": 4.0, "tambon": "ต.ท่ากระดาน", "diag": "R/O DF", "source": "ผู้ป่วยใน", "md": "06-22", "refer_to": "รพ.สต. บ้านเอราวัณ", "status": "done"}, {"name": "นายมิตร์เมืองแมน ไวยิ่งยุทธ", "age": 56.0, "moo": 1.0, "tambon": "ต.ท่ากระดาน", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "06-22", "refer_to": "รพ.ท่ากระดาน", "status": "done"}, {"name": "นายสมยศ กาเพ็ง", "age": 27.0, "moo": 4.0, "tambon": "ต.หนองเป็ด", "diag": "DF", "source": "ผู้ป่วยใน", "md": "06-24", "refer_to": "รพ.สต.บ้านเกาะบุก", "status": "done"}, {"name": "นางสาวศศิธร อินทร์แสง", "age": 15.0, "moo": 2.0, "tambon": "ต.ท่ากระดาน", "diag": "R/O DF", "source": "ผู้ป่วยใน", "md": "06-29", "refer_to": "รพ.ท่ากระดาน", "status": "done"}, {"name": "เด็กหญิงกิ่งกมล อินแหยม", "age": 14.0, "moo": 4.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "06-29", "refer_to": "รพ.สต.บ้านท่าสนุ่น", "status": "done"}, {"name": "นายณัฐพล ภูมิสุวรรณ์", "age": 23.0, "moo": 4.0, "tambon": "ต.ท่ากระดาน", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "07-03", "refer_to": "รพ.ท่ากระดาน", "status": "done"}, {"name": "นายธีรวัฒน์ ม่วงชื่น", "age": 33.0, "moo": 7.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "07-03", "refer_to": "รพ.ศุกร์ศิริฯ", "status": "done"}, {"name": "นายกิิตติคุณ บุรินทร์กาญจน์", "age": 37.0, "moo": 3.0, "tambon": "ต.ท่ากระดาน", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "07-03", "refer_to": "รพ.สต.บ้านบนเขาแก่งเรียง", "status": "done"}, {"name": "น.ส.มานิตา กลมมิตร์", "age": 34.0, "moo": 7.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "DF", "source": "ผู้ป่วยใน", "md": "07-05", "refer_to": "รพ.ศุกร์ศิริฯ", "status": "active"}, {"name": "นางสุภานี ตองแก้ว", "age": 48.0, "moo": 3.0, "tambon": "ต.ท่ากระดาน", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "07-05", "refer_to": "รพ.สต.บ้านบนเขาแก่งเรียง", "status": "active"}, {"name": "นายวันเฉลิม วงษ์วัฒนา", "age": 35.0, "moo": 7.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "07-05", "refer_to": "รพ.ศุกร์ศิริฯ", "status": "active"}, {"name": "ด.ช. คุณากร ภู่สุวรรณ", "age": 13.0, "moo": 1.0, "tambon": "ต.หนองเป็ด", "diag": "DF", "source": "ผู้ป่วยใน", "md": "07-06", "refer_to": "รพ.สต.บ้้านเกาะบุก", "status": "active"}, {"name": "นายบุญรอด สมสวาท", "age": 65.0, "moo": 3.0, "tambon": "ต.ท่ากระดาน", "diag": "DF", "source": "ผู้ป่วยใน", "md": "07-06", "refer_to": "รพ.สต.บ้านบนเขาแก่งเรียง", "status": "active"}, {"name": "น.ส.สโรชา คำภาพันธ์", "age": 26.0, "moo": 4.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "DHF", "source": "ER", "md": "07-07", "refer_to": "refer รพ.พหลฯ", "status": "active"}, {"name": "น.ส. ดารณีรัตน์ ทองขาว", "age": 31.0, "moo": 5.0, "tambon": "ต.แม่กระบุง", "diag": "DF", "source": "ผู้ป่วยใน", "md": "07-10", "refer_to": "รพ.สต.บ้านน้ำมุด", "status": "active"}, {"name": "ด.ช. ภานุเดช บัวไสว", "age": 7.0, "moo": 1.0, "tambon": "ต.ท่ากระดาน", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "07-10", "refer_to": "รพ.ท่ากระดาน", "status": "active"}, {"name": "ด.ช. จิตติพัฒน์ เกตุพินิจ", "age": 10.0, "moo": 4.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "07-11", "refer_to": "รพ.สต.บ้านท่าสนุ่น", "status": "active"}, {"name": "พลฯพิพัฒน์ คงมา", "age": 21.0, "moo": 2.0, "tambon": "ต.ท่ากระดาน", "diag": "DHF", "source": "รพ.ค่ายสุรสีห์", "md": "07-12", "refer_to": "รพ.ท่ากระดาน", "status": "active"}, {"name": "ด.ช.วงศธร วงษ์วัฒนา", "age": 13.0, "moo": 7.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "DF", "source": "ผู้ป่วยใน", "md": "07-13", "refer_to": "รพ.ศุกร์ศิริฯ", "status": "active"}, {"name": "นายนพรัตน์ เหล็งพั้ง", "age": 37.0, "moo": 7.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "DF", "source": "ผู้ป่วยใน", "md": "07-13", "refer_to": "รพ.ศุกร์ศิริฯ", "status": "active"}, {"name": "น.ส.ประภาพร กระแสชล", "age": 27.0, "moo": 2.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "07-17", "refer_to": "รพ.สต.บ้านท่าสนุ่น", "status": "active"}, {"name": "น.ส.สุพรรษา ไวยิ่งยุทธ", "age": 16.0, "moo": 1.0, "tambon": "ต.ท่ากระดาน", "diag": "DF", "source": "ผู้ป่วยใน", "md": "07-18", "refer_to": "รพ.ท่ากระดาน", "status": "active"}, {"name": "น.ส.รจนา คุชิตา", "age": 30.0, "moo": 3.0, "tambon": "ต.ท่ากระดาน", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "07-19", "refer_to": "รพ.สต.บ้านบนเขาแก่งเรียง", "status": "active"}, {"name": "ด.ญ.นันทรัตน์ คำลำปาง", "age": 10.0, "moo": 2.0, "tambon": "ต.แม่กระบุง", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "07-21", "refer_to": "รพ.สต.บ้านน้ำมุด", "status": "active"}, {"name": "ด.ช.วัชรพล คชมล", "age": 11.0, "moo": 2.0, "tambon": "ต.ท่ากระดาน", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "07-21", "refer_to": "รพ.ท่ากระดาน", "status": "active"}, {"name": "นายบัณฑิต เกษมโสต", "age": 39.0, "moo": 3.0, "tambon": "ต.แม่กระบุง", "diag": "DF", "source": "ผู้ป่วยใน", "md": "07-24", "refer_to": "รพ.สต.บ้านน้ำมุด", "status": "active"}, {"name": "ด.ช.วรัญญู ศิริธนรัตน์", "age": 12.0, "moo": 2.0, "tambon": "ต.หนองเป็ด", "diag": "DHF", "source": "ผู้ป่วยใน", "md": "07-31", "refer_to": "รพ.สต.บ้านเกาะบุุก", "status": "active"}];
+let malariaData = [{"name": "นายสุรศักดิ์ ศรีนาค", "age": 66.0, "moo": 4.0, "tambon": "ต.แม่กระบุง", "diag": "Malaria Pv", "source": "ผู้ป่วยใน", "md": "05-07", "refer_to": "รพ.สต.บ้านน้ำมุด", "status": "done"}, {"name": "นางสาวดาว ไม่มีนามสกุล", "age": 27.0, "moo": 7.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "Malaria Pv", "source": "ผู้ป่วยใน", "md": "06-02", "refer_to": "รพ.ศุกร์ศิริฯ", "status": "done"}, {"name": "นางสาวปราณี บุญชู", "age": 61.0, "moo": 4.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "Malaria Pv", "source": "ผู้ป่วยใน", "md": "06-03", "refer_to": "รพ.ศุกร์ศิริฯ", "status": "done"}, {"name": "เด็กหญิงแพรว (พม่า)", "age": 12.0, "moo": 6.0, "tambon": "ต.แม่กระบุง", "diag": "Malaria Pv", "source": "ผู้ป่วยใน", "md": "06-05", "refer_to": "รพ.สต.บ้านน้ำมุด", "status": "done"}, {"name": "นางติ (ไม่มีนามสกุล)", "age": 87.0, "moo": 3.0, "tambon": "ต.แม่กระบุง", "diag": "Malaria Pv", "source": "ผู้ป่วยใน", "md": "06-05", "refer_to": "รพ.สต.บ้านน้ำมุด", "status": "done"}, {"name": "น.ส. พัฒนา  คุ้มบุญ ", "age": 50.0, "moo": 7.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "Malaria Pv", "source": "ผู้ป่วยใน", "md": "06-16", "refer_to": "รพ.ศุกร์ศิริฯ", "status": "done"}, {"name": "นายทัศนะ วัลลา", "age": 23.0, "moo": 5.0, "tambon": "ต.แม่กระบุง", "diag": "Malaria Pv", "source": "ผู้ป่วยใน", "md": "06-25", "refer_to": "รพ.สต.บ้านน้ำมุด", "status": "done"}, {"name": "นายไพบูลย์ บรรเทาทุกข์", "age": 33.0, "moo": 1.0, "tambon": "ต.ท่ากระดาน", "diag": "Malaria Pv", "source": "ผู้ป่วยใน", "md": "07-07", "refer_to": "ขณะป่วยทำงานที่ บ้านหนองกระทุ่ม ต.หนองกุ่ม อ.บ่อพลอย ", "status": "active"}, {"name": "นายสุรศักดิ์ ศรีนาค", "age": 66.0, "moo": 4.0, "tambon": "ต.แม่กระบุง", "diag": "Malaria Pv", "source": "ผู้ป่วยใน", "md": "07-07", "refer_to": "รพ.สต.บ้านน้ำมุด", "status": "active"}, {"name": "ด.ญ. ปัญญพัฒน์ โนนสูง", "age": 3.0, "moo": 7.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "Malaria Pv", "source": "ผู้ป่วยใน", "md": "07-08", "refer_to": "รพ.ศุกร์ศิริฯ", "status": "active"}, {"name": "นายบันเทิง ถ้วยทอง", "age": 39.0, "moo": 4.0, "tambon": "ต.ท่ากระดาน", "diag": "Malaria Pv", "source": "ผู้ป่วยใน", "md": "07-08", "refer_to": null, "status": "active"}, {"name": "นายปรเมนทร์ สุขย้อย", "age": 22.0, "moo": 4.0, "tambon": "ต.หนองเป็ด", "diag": "Malaria Pv", "source": "รพ.พหลฯ", "md": "07-20", "refer_to": "refer ไป รพ.พหลฯ", "status": "active"}, {"name": "นายฉัทวัฒน์ วิริยะเมธากร", "age": 17.0, "moo": 1.0, "tambon": "ต.ท่ากระดาน", "diag": "Malaria Pv", "source": "ผู้ป่วยใน", "md": "07-25", "refer_to": "***Malaria เคสแรก ของ ม.1***", "status": "active"}, {"name": "นายธีระ บาทอง ", "age": 59.0, "moo": 3.0, "tambon": "ต.แม่กระบุง", "diag": "Malaria Pv", "source": "ผู้ป่วยใน", "md": "07-27", "refer_to": "รพ.สต.บ้านน้ำมุด", "status": "active"}, {"name": "นายสิน เหลืองทอง", "age": 63.0, "moo": 7.0, "tambon": "ต.ด่านแม่แฉลบ", "diag": "Malaria Pv", "source": "ER", "md": "07-29", "refer_to": "refer ไป รพ.พหลฯ", "status": "active"}];
+
+document.getElementById('lastUpdated').textContent = 'ข้อมูล ณ ' + new Date().toLocaleDateString('th-TH', {year:'numeric',month:'short',day:'numeric'}) + ' ' + new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+
+function showPage(name, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('page-'+name).classList.add('active');
   el.classList.add('active');
   if (name === 'map' && !mapReady) initMap();
+  if (name === 'active' && !activeMapReady) initActiveMap();
 }
 
-/* ===== CHARTS ===== */
-const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-const lineOpt = { tension:0, fill:false, pointRadius:4, pointHoverRadius:6, borderWidth:2.5 };
+let charts = {};
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
 
-new Chart(document.getElementById('monthlyChart'), {
-  type:'line', data:{ labels:months, datasets:[
-    { ...lineOpt, data:[1,0,4,1,1,10,7,1,0,1,1,2], borderColor:'#f4a460', pointBackgroundColor:'#f4a460' },
-    { ...lineOpt, data:[4,0,6,5,14,8,5,6,7,1,1,0], borderColor:'#c06080', pointBackgroundColor:'#c06080', borderDash:[4,2] }
-  ]},
-  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
-    scales:{ x:{ grid:{ color:'#f0e8e0' }, ticks:{ font:{size:11} } }, y:{ grid:{ color:'#f0e8e0' }, beginAtZero:true, ticks:{ font:{size:11} } } } }
-});
-new Chart(document.getElementById('icdChart'), {
-  type:'pie', data:{ labels:['P.vivax','P.falciparum','อื่นๆ'],
-    datasets:[{ data:[75,8,3], backgroundColor:['#f4a460','#c06080','#b0a090'], borderColor:'#fff', borderWidth:2 }] },
-  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
-});
-new Chart(document.getElementById('tambonChart'), {
-  type:'bar', data:{ labels:['ต.แม่กระบุง','ต.ท่ากระดาน','ต.ด่านแม่แฉลบ'],
-    datasets:[{ data:[28,24,21], backgroundColor:['#d07040','#e08050','#e09060'], borderRadius:6 }] },
-  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
-    scales:{ x:{ grid:{ display:false }, ticks:{ font:{size:11} } }, y:{ grid:{ color:'#f0e8e0' }, beginAtZero:true, ticks:{ font:{size:11} } } } }
-});
-new Chart(document.getElementById('ageChart'), {
-  type:'bar', data:{ labels:['0–14','15–29','30–44','45–59','60+'],
-    datasets:[{ data:[9,12,21,24,6], backgroundColor:'#7ab8d0', borderRadius:6 }] },
-  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
-    scales:{ x:{ grid:{ display:false }, ticks:{ font:{size:11} } }, y:{ grid:{ color:'#f0e8e0' }, beginAtZero:true, ticks:{ font:{size:11} } } } }
-});
-new Chart(document.getElementById('genderChart'), {
-  type:'pie', data:{ labels:['ชาย','หญิง'],
-    datasets:[{ data:[53,29], backgroundColor:['#4080c0','#c06080'], borderColor:'#fff', borderWidth:2 }] },
-  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
-});
-new Chart(document.getElementById('tambonYearChart'), {
-  type:'bar', data:{ labels:['ต.แม่กระบุง','ต.ท่ากระดาน','ต.ด่านแม่แฉลบ'],
-    datasets:[
-      { label:'2567', data:[4,14,4], backgroundColor:'#f4a460', borderRadius:4 },
-      { label:'2568', data:[24,10,17], backgroundColor:'#c06080', borderRadius:4 }
-    ]},
-  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
-    scales:{ x:{ grid:{ display:false }, ticks:{ font:{size:11} } }, y:{ grid:{ color:'#f0e8e0' }, beginAtZero:true, ticks:{ font:{size:11} } } } }
-});
+const monthNames = {4:'เม.ย.',5:'พ.ค.',6:'มิ.ย.',7:'ก.ค.',8:'ส.ค.',9:'ก.ย.',10:'ต.ค.',11:'พ.ย.',12:'ธ.ค.',1:'ม.ค.',2:'ก.พ.',3:'มี.ค.'};
 
-/* ===== LEAFLET MAP =====
-   พิกัดตำบล (ระดับ อบต./ศูนย์กลางตำบล) จาก Wikidata + OSM
-   ต.ด่านแม่แฉลบ  ศูนย์กลาง ≈ 14.5992, 99.1153  (Wikidata Q17806139)
-   ต.ท่ากระดาน    ศูนย์กลาง ≈ 14.4455, 99.1307  (Wikidata Q16267916)
-   ต.แม่กระบุง    ทิศเหนือของด่านแม่แฉลบ ≈ 14.68, 99.08
-   หมู่บ้านต่างๆ กระจายรอบศูนย์กลางตำบล ±0.01–0.03 องศา
-*/
+function ageGroup(age) {
+  age = Number(age);
+  if (age < 15) return '0-14';
+  if (age < 30) return '15-29';
+  if (age < 45) return '30-44';
+  if (age < 60) return '45-59';
+  return '60+';
+}
+
+function buildKpi(container, data, diseaseLabel) {
+  const total = data.length;
+  const tambons = {};
+  data.forEach(r => { if (r.tambon) tambons[r.tambon] = (tambons[r.tambon]||0)+1; });
+  const topTambon = Object.entries(tambons).sort((a,b)=>b[1]-a[1])[0];
+  const months = {};
+  data.forEach(r => { if (r.md) { const m = parseInt(r.md.split('-')[0]); months[m]=(months[m]||0)+1; } });
+  const monthKeys = Object.keys(months).map(Number).sort((a,b)=>a-b);
+  const latestMonth = monthKeys[monthKeys.length-1];
+  const avgAge = data.filter(r=>r.age).reduce((s,r)=>s+Number(r.age),0) / (data.filter(r=>r.age).length||1);
+
+  container.innerHTML = `
+    <div class="kpi orange"><div class="label">ผู้ป่วยสะสม</div><div class="value">${total}</div><div class="sub">ราย ปี 2569</div></div>
+    <div class="kpi teal"><div class="label">ตำบลที่พบมากสุด</div><div class="value" style="font-size:18px">${topTambon?topTambon[0].replace('ต.',''):'-'}</div><div class="sub">${topTambon?topTambon[1]:0} ราย</div></div>
+    <div class="kpi blue"><div class="label">เดือนล่าสุด</div><div class="value">${latestMonth?months[latestMonth]:0}</div><div class="sub">${latestMonth?monthNames[latestMonth]:''} ราย</div></div>
+    <div class="kpi pink"><div class="label">อายุเฉลี่ย</div><div class="value">${avgAge.toFixed(0)}</div><div class="sub">ปี</div></div>
+  `;
+}
+
+function buildMonthlyChart(canvasId, data) {
+  const months = {};
+  data.forEach(r => { if (r.md) { const m = parseInt(r.md.split('-')[0]); months[m]=(months[m]||0)+1; } });
+  const keys = Object.keys(months).map(Number).sort((a,b)=>a-b);
+  const labels = keys.map(k=>monthNames[k]);
+  const vals = keys.map(k=>months[k]);
+  destroyChart(canvasId);
+  charts[canvasId] = new Chart(document.getElementById(canvasId), {
+    type:'line',
+    data:{ labels, datasets:[{ data:vals, tension:0, fill:false, pointRadius:5, pointHoverRadius:7, borderWidth:2.5, borderColor:'#d07040', pointBackgroundColor:'#d07040' }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} },
+      scales:{ x:{ grid:{color:'#f0e8e0'}, ticks:{font:{size:11}} }, y:{ grid:{color:'#f0e8e0'}, beginAtZero:true, ticks:{font:{size:11}} } } }
+  });
+}
+
+function buildDiagChart(canvasId, legendId, data) {
+  const diag = {};
+  data.forEach(r => { const d = r.diag || 'อื่นๆ'; diag[d] = (diag[d]||0)+1; });
+  const labels = Object.keys(diag);
+  const vals = Object.values(diag);
+  const colors = ['#f4a460','#c06080','#9a8878','#7ab8d0','#8fbf7f'];
+  destroyChart(canvasId);
+  charts[canvasId] = new Chart(document.getElementById(canvasId), {
+    type:'pie',
+    data:{ labels, datasets:[{ data:vals, backgroundColor:colors.slice(0,labels.length), borderColor:'#fff', borderWidth:2 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} } }
+  });
+  const total = vals.reduce((a,b)=>a+b,0);
+  document.getElementById(legendId).innerHTML = labels.map((l,i)=>
+    `<span><span class="legend-dot" style="background:${colors[i]}"></span>${l} ${Math.round(vals[i]/total*100)}%</span>`
+  ).join('');
+}
+
+function buildTambonChart(canvasId, data) {
+  const tambons = {};
+  data.forEach(r => { if (r.tambon) tambons[r.tambon] = (tambons[r.tambon]||0)+1; });
+  const sorted = Object.entries(tambons).sort((a,b)=>b[1]-a[1]);
+  const labels = sorted.map(x=>x[0].replace('ต.',''));
+  const vals = sorted.map(x=>x[1]);
+  const palette = ['#d07040','#e08050','#e09060','#e0a070'];
+  destroyChart(canvasId);
+  charts[canvasId] = new Chart(document.getElementById(canvasId), {
+    type:'bar',
+    data:{ labels, datasets:[{ data:vals, backgroundColor:labels.map((_,i)=>palette[i%palette.length]), borderRadius:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales:{ x:{ grid:{display:false}, ticks:{font:{size:10}} }, y:{ grid:{color:'#f0e8e0'}, beginAtZero:true, ticks:{font:{size:11}} } } }
+  });
+}
+
+function buildAgeChart(canvasId, data) {
+  const groups = {'0-14':0,'15-29':0,'30-44':0,'45-59':0,'60+':0};
+  data.forEach(r => { if (r.age) groups[ageGroup(r.age)]++; });
+  destroyChart(canvasId);
+  charts[canvasId] = new Chart(document.getElementById(canvasId), {
+    type:'bar',
+    data:{ labels:Object.keys(groups), datasets:[{ data:Object.values(groups), backgroundColor:'#7ab8d0', borderRadius:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales:{ x:{ grid:{display:false}, ticks:{font:{size:10}} }, y:{ grid:{color:'#f0e8e0'}, beginAtZero:true, ticks:{font:{size:11}} } } }
+  });
+}
+
+function buildSourceChart(canvasId, legendId, data) {
+  const src = {};
+  data.forEach(r => { const s = r.source || 'ไม่ระบุ'; src[s]=(src[s]||0)+1; });
+  const labels = Object.keys(src);
+  const vals = Object.values(src);
+  const colors = ['#8fbf7f','#f4a460','#c06080','#7ab8d0','#9a8878','#b090d0'];
+  destroyChart(canvasId);
+  charts[canvasId] = new Chart(document.getElementById(canvasId), {
+    type:'pie',
+    data:{ labels, datasets:[{ data:vals, backgroundColor:colors.slice(0,labels.length), borderColor:'#fff', borderWidth:2 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} } }
+  });
+  const total = vals.reduce((a,b)=>a+b,0);
+  document.getElementById(legendId).innerHTML = labels.map((l,i)=>
+    `<span><span class="legend-dot" style="background:${colors[i]}"></span>${l} ${Math.round(vals[i]/total*100)}%</span>`
+  ).join('');
+}
+
+function renderDengue() {
+  buildKpi(document.getElementById('dengueKpi'), dengueData, 'ไข้เลือดออก');
+  buildMonthlyChart('dengueMonthly', dengueData);
+  buildTambonChart('dengueTambon', dengueData);
+  buildAgeChart('dengueAge', dengueData);
+  buildSourceChart('dengueSource', 'dengueSourceLegend', dengueData);
+}
+
+function renderMalaria() {
+  buildKpi(document.getElementById('malariaKpi'), malariaData, 'มาลาเรีย');
+  buildMonthlyChart('malariaMonthly', malariaData);
+  buildDiagChart('malariaDiag', 'malariaDiagLegend', malariaData);
+  buildTambonChart('malariaTambon', malariaData);
+  buildAgeChart('malariaAge', malariaData);
+  buildSourceChart('malariaSource', 'malariaSourceLegend', malariaData);
+}
+
+function renderTambonSummary() {
+  const all = [...dengueData.map(r=>({...r,disease:'dengue'})), ...malariaData.map(r=>({...r,disease:'malaria'}))];
+  const tambons = {};
+  all.forEach(r => {
+    if (!r.tambon) return;
+    if (!tambons[r.tambon]) tambons[r.tambon] = {total:0, dengue:0, malaria:0, moos:{}};
+    tambons[r.tambon].total++;
+    tambons[r.tambon][r.disease]++;
+    const mooNum = r.moo ? String(parseInt(r.moo)) : '?';
+    if (!tambons[r.tambon].moos[mooNum]) tambons[r.tambon].moos[mooNum] = {dengue:0, malaria:0};
+    tambons[r.tambon].moos[mooNum][r.disease]++;
+  });
+  const sorted = Object.entries(tambons).sort((a,b)=>b[1].total-a[1].total);
+  const maxTotal = sorted[0] ? sorted[0][1].total : 1;
+  document.getElementById('mapTambonSummary').innerHTML = sorted.map(([name,v]) => {
+    const mooRows = Object.entries(v.moos)
+      .sort((a,b)=>a[0]-b[0])
+      .map(([moo,d]) => `<div style="font-size:10.5px;color:#b0a394;line-height:1.7">หมู่ ${moo} : ${d.dengue+d.malaria} <span style="color:#c9b8a8">(ไข้เลือดออก ${d.dengue} มาลาเรีย ${d.malaria})</span></div>`)
+      .join('');
+    return `
+    <div class="tambon-card">
+      <div class="tambon-name" style="font-weight:700;color:#5a4a3a;font-size:12.5px">${name}</div>
+      <div class="tambon-total" style="font-weight:800">${v.total}</div>
+      <div style="font-size:12px;font-weight:700;color:#7a6a5a;margin-top:2px">ไข้เลือดออก ${v.dengue} มาลาเรีย ${v.malaria}</div>
+      <div class="tambon-bar-bg"><div class="tambon-bar-fill" style="width:${(v.total/maxTotal*100)}%;background:#d07040"></div></div>
+      <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #f0e8e0">${mooRows}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ===== MAP ===== */
 let mapReady = false, leafMap, markers = [];
-let curYear = 'all', curType = 'all';
+let curDisease = 'all';
 
-// พิกัดจริงจาก Wikidata/OSM — แก้ไขจากเวอร์ชันเดิม
-const pins = [
-  // ===== ต.ด่านแม่แฉลบ (ศูนย์กลาง 14.5992, 99.1153) =====
-  { lat:14.610, lon:99.130, tambon:'ด่านแม่แฉลบ', moo:'4',  ampher:'ศรีสวัสดิ์', total:9, y67:2, y68:7, vivax:9, falciparum:0 },
-  { lat:14.625, lon:99.105, tambon:'ด่านแม่แฉลบ', moo:'7',  ampher:'ศรีสวัสดิ์', total:8, y67:0, y68:8, vivax:8, falciparum:0 },
-  { lat:14.590, lon:99.120, tambon:'ด่านแม่แฉลบ', moo:'7b', ampher:'ศรีสวัสดิ์', total:3, y67:2, y68:1, vivax:3, falciparum:0 },
-  { lat:14.605, lon:99.145, tambon:'ด่านแม่แฉลบ', moo:'4b', ampher:'ศรีสวัสดิ์', total:1, y67:0, y68:1, vivax:1, falciparum:0 },
+const tambonCenters = {
+  'ต.ท่ากระดาน': [14.4427, 99.1296],
+  'ต.ด่านแม่แฉลบ': [14.5952, 99.1139],
+  'ต.แม่กระบุง': [14.5678, 99.0011],
+  'ต.หนองเป็ด': [14.4492, 99.1515]
+};
 
-  // ===== ต.ท่ากระดาน (ศูนย์กลาง 14.4455, 99.1307) =====
-  { lat:14.455, lon:99.140, tambon:'ท่ากระดาน',   moo:'4',  ampher:'ศรีสวัสดิ์', total:9, y67:6, y68:3, vivax:8, falciparum:1 },
-  { lat:14.440, lon:99.125, tambon:'ท่ากระดาน',   moo:'4b', ampher:'ศรีสวัสดิ์', total:6, y67:0, y68:6, vivax:6, falciparum:0 },
-  { lat:14.430, lon:99.155, tambon:'ท่ากระดาน',   moo:'5',  ampher:'ศรีสวัสดิ์', total:5, y67:4, y68:1, vivax:1, falciparum:3 },
-  { lat:14.465, lon:99.118, tambon:'ท่ากระดาน',   moo:'3',  ampher:'ศรีสวัสดิ์', total:4, y67:4, y68:0, vivax:4, falciparum:0 },
+/* Real coordinates geocoded from the รพ.สต./village each หมู่ is actually
+   referred to (Longdo Map / OpenStreetMap), not a synthetic guess:
+     - ต.ท่ากระดาน หมู่1,2 → near รพ.ท่ากระดาน itself
+     - ต.ท่ากระดาน หมู่3   → รพ.สต.บ้านบนเขาแก่งเรียง
+     - ต.ท่ากระดาน หมู่4   → บ้านเอราวัณ (Erawan Nat'l Park, Moo 4)
+     - ต.ด่านแม่แฉลบ หมู่2,4 → รพ.สต./โรงเรียนบ้านท่าสนุ่น
+     - ต.ด่านแม่แฉลบ หมู่7 → บ้านปากเหมือง (separate village, approximate — not the hospital)
+     - ต.หนองเป็ด (ทุกหมู่) → บ้านเกาะบุก
+     - ต.แม่กระบุง (ทุกหมู่) → บ้านน้ำมุด */
+const villageCoords = {
+  'ต.ท่ากระดาน|1': [14.4427, 99.1296],
+  'ต.ท่ากระดาน|2': [14.4427, 99.1296],
+  'ต.ท่ากระดาน|3': [14.4066, 99.0737],
+  'ต.ท่ากระดาน|4': [14.3745, 99.1449],
+  'ต.ด่านแม่แฉลบ|2': [14.5285, 99.1703],
+  'ต.ด่านแม่แฉลบ|4': [14.5285, 99.1703],
+  'ต.ด่านแม่แฉลบ|7': [14.694982, 98.923542], /* บ้านปากเหมือง — GPS ยืนยันจากผู้ใช้ (Google Maps pin) */
+  'ต.หนองเป็ด|1': [14.4492, 99.1515],
+  'ต.หนองเป็ด|2': [14.4492, 99.1515],
+  'ต.หนองเป็ด|4': [14.4492, 99.1515],
+  'ต.แม่กระบุง|2': [14.5678, 99.0011],
+  'ต.แม่กระบุง|3': [14.5678, 99.0011],
+  'ต.แม่กระบุง|4': [14.5678, 99.0011],
+  'ต.แม่กระบุง|5': [14.5678, 99.0011],
+  'ต.แม่กระบุง|6': [14.5678, 99.0011]
+};
 
-  // ===== ต.แม่กระบุง (ทิศเหนือ/ตะวันตกเฉียงเหนือของด่านแม่แฉลบ ≈ 14.68, 99.08) =====
-  { lat:14.690, lon:99.095, tambon:'แม่กระบุง',   moo:'1',  ampher:'ศรีสวัสดิ์', total:6, y67:0, y68:6, vivax:6, falciparum:0 },
-  { lat:14.675, lon:99.075, tambon:'แม่กระบุง',   moo:'2',  ampher:'ศรีสวัสดิ์', total:4, y67:0, y68:4, vivax:1, falciparum:3 },
-  { lat:14.705, lon:99.110, tambon:'แม่กระบุง',   moo:'3',  ampher:'ศรีสวัสดิ์', total:4, y67:0, y68:4, vivax:4, falciparum:0 },
-  { lat:14.680, lon:99.115, tambon:'แม่กระบุง',   moo:'1b', ampher:'ศรีสวัสดิ์', total:4, y67:3, y68:1, vivax:4, falciparum:0 },
-  { lat:14.715, lon:99.090, tambon:'แม่กระบุง',   moo:'5',  ampher:'ศรีสวัสดิ์', total:4, y67:0, y68:4, vivax:4, falciparum:0 },
-  { lat:14.700, lon:99.080, tambon:'แม่กระบุง',   moo:'6',  ampher:'ศรีสวัสดิ์', total:4, y67:0, y68:4, vivax:4, falciparum:0 },
-  { lat:14.660, lon:99.085, tambon:'แม่กระบุง',   moo:'2b', ampher:'ศรีสวัสดิ์', total:1, y67:1, y68:0, vivax:1, falciparum:0 },
-  { lat:14.720, lon:99.100, tambon:'แม่กระบุง',   moo:'6b', ampher:'ศรีสวัสดิ์', total:1, y67:0, y68:1, vivax:1, falciparum:0 },
-
-  // ===== นอก อ.ศรีสวัสดิ์ =====
-  // ต.ท่าเสา อ.ไทรโยค (14.22, 99.15 approx)
-  { lat:14.220, lon:99.150, tambon:'ท่าเสา',      moo:'11', ampher:'ไทรโยค',     total:2, y67:2, y68:0, vivax:2, falciparum:0 },
-  // ต.หวายเหนียว อ.ท่ามะกา (13.92, 99.76 approx)
-  { lat:13.920, lon:99.760, tambon:'หวายเหนียว',  moo:'3',  ampher:'ท่ามะกา',    total:2, y67:0, y68:2, vivax:1, falciparum:1 },
-  // ต.ดอนตาเพชร อ.พนมทวน (14.09, 99.67 approx)
-  { lat:14.090, lon:99.670, tambon:'ดอนตาเพชร',   moo:'7',  ampher:'พนมทวน',     total:3, y67:0, y68:3, vivax:3, falciparum:0 },
-];
-
-function pinColor(p) {
-  if (p.falciparum > 0 && p.vivax > 0) return '#9060a0';
-  if (p.falciparum > p.vivax) return '#c06080';
-  return '#d07040';
+function getBaseCoord(tambon, moo) {
+  const key = tambon + '|' + parseInt(moo);
+  return villageCoords[key] || tambonCenters[tambon];
 }
-function pinRadius(n) {
-  if (n >= 9) return 22; if (n >= 6) return 17; if (n >= 4) return 14; if (n >= 2) return 10; return 8;
+
+function buildPinGroups(data, disease) {
+  const groups = {};
+  data.forEach(r => {
+    if (!r.tambon || !tambonCenters[r.tambon]) return;
+    const moo = r.moo || '?';
+    const key = r.tambon + '|' + moo + '|' + disease;
+    if (!groups[key]) groups[key] = { tambon:r.tambon, moo, count:0, disease };
+    groups[key].count++;
+  });
+  return Object.values(groups);
 }
-function countVisible(p) {
-  if (curYear==='67') return p.y67;
-  if (curYear==='68') return p.y68;
-  if (curType==='vivax') return p.vivax;
-  if (curType==='falciparum') return p.falciparum;
-  return p.total;
-}
-function pinVisible(p) {
-  if (curYear==='67' && p.y67===0) return false;
-  if (curYear==='68' && p.y68===0) return false;
-  if (curType==='vivax' && p.vivax===0) return false;
-  if (curType==='falciparum' && p.falciparum===0) return false;
-  return true;
-}
+
+function pinColor(disease) { return disease === 'dengue' ? '#d4537e' : '#ba7517'; }
+function pinRadius(n) { if (n>=5) return 20; if (n>=3) return 15; if (n>=2) return 12; return 9; }
 
 function renderPins() {
   markers.forEach(m => leafMap.removeLayer(m));
   markers = [];
   let total = 0;
-  pins.forEach(p => {
-    if (!pinVisible(p)) return;
-    const cnt = countVisible(p);
-    if (cnt === 0) return;
-    total += cnt;
-    const r = pinRadius(p.total);
-    const col = pinColor(p);
-    const moo = p.moo.replace('b','');
-    const icon = L.divIcon({
-      className: '',
-      html: `<div style="width:${r*2}px;height:${r*2}px;border-radius:50%;background:${col}cc;border:2.5px solid ${col};display:flex;align-items:center;justify-content:center;font-size:${r>13?12:10}px;font-weight:700;color:#fff;font-family:Sarabun,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)">${cnt}</div>`,
-      iconSize: [r*2,r*2], iconAnchor: [r,r]
+  let groups = [];
+  if (curDisease === 'all' || curDisease === 'dengue') groups = groups.concat(buildPinGroups(dengueData, 'dengue'));
+  if (curDisease === 'all' || curDisease === 'malaria') groups = groups.concat(buildPinGroups(malariaData, 'malaria'));
+
+  /* Several groups (different หมู่/disease) can share the exact same
+     real village coordinate — e.g. ต.หนองเป็ด is one village for all
+     of its หมู่, or dengue+malaria both referred to the same รพ.สต.
+     Fan those out around the true point so none of them hide another. */
+  const byPoint = {};
+  groups.forEach(g => {
+    const [lat, lon] = getBaseCoord(g.tambon, g.moo);
+    const pointKey = lat.toFixed(4) + ',' + lon.toFixed(4);
+    g._baseLat = lat; g._baseLon = lon;
+    if (!byPoint[pointKey]) byPoint[pointKey] = [];
+    byPoint[pointKey].push(g);
+  });
+  Object.values(byPoint).forEach(list => {
+    if (list.length === 1) { list[0]._dx = 0; list[0]._dy = 0; return; }
+    list.sort((a,b) => (a.moo+a.disease).localeCompare(b.moo+b.disease));
+    list.forEach((g, idx) => {
+      const n = idx + 1;
+      const angle = n * 137.5 * Math.PI/180;
+      const r = 0.0045 + Math.floor(idx/6)*0.003;
+      g._dx = Math.cos(angle) * r;
+      g._dy = Math.sin(angle) * r;
     });
-    const vPct = p.total ? Math.round(p.vivax/p.total*100) : 0;
-    const popup = `<div style="font-family:Sarabun,sans-serif;min-width:190px">
-      <div style="font-size:13px;font-weight:600;color:#5a4a3a;margin-bottom:7px;padding-bottom:6px;border-bottom:1px solid #f0e8e0">
-        ต.${p.tambon} หมู่ ${moo}<br><span style="font-size:11px;color:#9a8878;font-weight:400">อ.${p.ampher} จ.กาญจนบุรี</span>
-      </div>
-      <table style="width:100%;font-size:12px;color:#7a6a5a;border-collapse:collapse">
-        <tr><td style="padding:2px 0">รวมผู้ป่วย</td><td style="text-align:right;font-weight:700;color:#d07040">${p.total} ราย</td></tr>
-        <tr><td>ปี 2567</td><td style="text-align:right">${p.y67} ราย</td></tr>
-        <tr><td>ปี 2568</td><td style="text-align:right">${p.y68} ราย</td></tr>
-        <tr><td style="padding-top:5px;border-top:1px solid #f0e8e0;color:#d07040">P.vivax</td>
-            <td style="text-align:right;padding-top:5px;border-top:1px solid #f0e8e0;font-weight:600;color:#d07040">${p.vivax} ราย (${vPct}%)</td></tr>
-        <tr><td style="color:#c06080">P.falciparum</td>
-            <td style="text-align:right;font-weight:600;color:#c06080">${p.falciparum} ราย</td></tr>
-      </table></div>`;
-    const m = L.marker([p.lat, p.lon], {icon}).addTo(leafMap);
-    m.bindPopup(popup, {maxWidth:230});
+  });
+
+  groups.forEach(g => {
+    const lat = g._baseLat + g._dx;
+    const lon = g._baseLon + g._dy;
+    const r = pinRadius(g.count);
+    const col = pinColor(g.disease);
+    total += g.count;
+    const icon = L.divIcon({
+      className:'',
+      html:`<div style="width:${r*2}px;height:${r*2}px;border-radius:50%;background:${col}cc;border:2.5px solid ${col};display:flex;align-items:center;justify-content:center;font-size:${r>13?11:10}px;font-weight:700;color:#fff;font-family:Sarabun,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)">${g.count}</div>`,
+      iconSize:[r*2,r*2], iconAnchor:[r,r]
+    });
+    const diseaseLabel = g.disease === 'dengue' ? 'ไข้เลือดออก' : 'มาลาเรีย';
+    const popup = `<div style="font-family:Sarabun,sans-serif;min-width:170px">
+      <div style="font-size:13px;font-weight:600;color:#5a4a3a;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid #f0e8e0">${g.tambon} หมู่ ${g.moo}</div>
+      <div style="font-size:12px;color:#7a6a5a">${diseaseLabel}: <b style="color:${col}">${g.count} ราย</b></div>
+    </div>`;
+    const m = L.marker([lat,lon], {icon}).addTo(leafMap);
+    m.bindPopup(popup, {maxWidth:220});
     markers.push(m);
   });
+
   document.getElementById('mapCount').textContent = total;
 }
 
-function setYear(v, btn) {
-  curYear = v;
-  ['fy-all','fy-67','fy-68'].forEach(id => document.getElementById(id).classList.remove('active'));
-  btn.classList.add('active');
-  if (mapReady) renderPins();
-}
-function setType(v, btn) {
-  curType = v;
-  ['ft-all','ft-vx','ft-fp'].forEach(id => document.getElementById(id).classList.remove('active'));
+function setDisease(v, btn) {
+  curDisease = v;
+  ['fd-all','fd-dengue','fd-malaria'].forEach(id => document.getElementById(id).classList.remove('active'));
   btn.classList.add('active');
   if (mapReady) renderPins();
 }
 
-function makeHospMarker(label, fill, textColor) {
-  const svg = `<svg width="44" height="54" viewBox="0 0 44 54" xmlns="http://www.w3.org/2000/svg">
+function makeHospMarker(label, fill) {
+  const svg = `<svg width="40" height="50" viewBox="0 0 44 54" xmlns="http://www.w3.org/2000/svg">
     <path d="M22 2 C11 2 3 10 3 21 C3 34 22 52 22 52 C22 52 41 34 41 21 C41 10 33 2 22 2Z" fill="${fill}" stroke="#fff" stroke-width="2.5"/>
     <circle cx="22" cy="21" r="13" fill="#fff" opacity="0.22"/>
-    <rect x="19" y="12" width="6" height="18" rx="2" fill="${textColor}"/>
-    <rect x="13" y="18" width="18" height="6" rx="2" fill="${textColor}"/>
+    <rect x="19" y="12" width="6" height="18" rx="2" fill="#fff"/>
+    <rect x="13" y="18" width="18" height="6" rx="2" fill="#fff"/>
   </svg>`;
-  const html = `<div style="display:flex;flex-direction:column;align-items:center;gap:0;font-family:Sarabun,sans-serif">
+  const html = `<div style="display:flex;flex-direction:column;align-items:center;font-family:Sarabun,sans-serif">
     ${svg}
-    <div style="background:${fill};color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:10px;white-space:nowrap;margin-top:-6px;box-shadow:0 2px 8px rgba(0,0,0,.28);letter-spacing:0.3px">${label}</div>
+    <div style="background:${fill};color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:9px;white-space:nowrap;margin-top:-6px;box-shadow:0 2px 8px rgba(0,0,0,.28)">${label}</div>
   </div>`;
-  return L.divIcon({ className:'', html, iconAnchor:[22, 54], iconSize:[44,70] });
+  return L.divIcon({ className:'', html, iconAnchor:[20,50], iconSize:[40,64] });
 }
 
 function initMap() {
-  leafMap = L.map('leafmap').setView([14.62, 99.23], 10);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap contributors', maxZoom: 18
-  }).addTo(leafMap);
+  leafMap = L.map('leafmap');
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'© OpenStreetMap contributors', maxZoom:18 }).addTo(leafMap);
 
-  // ===== โรงพยาบาล 3 แห่ง =====
+  const centerCoords = Object.values(villageCoords);
+  leafMap.fitBounds(centerCoords, {padding:[60,60]});
 
-  // 1. รพ.ท่ากระดาน — 187 หมู่ 2 ต.ท่ากระดาน อ.ศรีสวัสดิ์ (14.447, 99.128)
-  L.marker([14.447, 99.128], {icon: makeHospMarker('รพ.ท่ากระดาน', '#1d9e75', '#fff')}).addTo(leafMap)
-    .bindPopup(`<div style="font-family:Sarabun,sans-serif">
-      <b style="color:#0f6e56">🏥 โรงพยาบาลท่ากระดาน</b><br>
-      <span style="font-size:12px">187 หมู่ 2 ต.ท่ากระดาน อ.ศรีสวัสดิ์ จ.กาญจนบุรี 71250</span><br>
-      <span style="font-size:11px;color:#9a8878">โรงพยาบาลชุมชน F2 | 32 เตียง</span>
-    </div>`);
-
-  // 2. รพ.ศุกร์ศิริศรีสวัสดิ์ — 80 หมู่ 3 ต.ด่านแม่แฉลบ อ.ศรีสวัสดิ์ (14.597, 99.113)
-  L.marker([14.597, 99.113], {icon: makeHospMarker('รพ.ศุกร์ศิริฯ', '#378add', '#fff')}).addTo(leafMap)
-    .bindPopup(`<div style="font-family:Sarabun,sans-serif">
-      <b style="color:#185fa5">🏥 โรงพยาบาลศุกร์ศิริศรีสวัสดิ์</b><br>
-      <span style="font-size:12px">80 หมู่ 3 ต.ด่านแม่แฉลบ อ.ศรีสวัสดิ์ จ.กาญจนบุรี 71250</span><br>
-      <span style="font-size:11px;color:#9a8878">โทร. 034-597111, 034-597069</span>
-    </div>`);
-
-  // 3. รพ.สถานพระบารมี — 2 หมู่ 4 ต.สมเด็จเจริญ อ.หนองปรือ กาญจนบุรี
-  //    Plus Code Q8MQ+39V → decoded: 14.782737, 99.338422
-  L.marker([14.782737, 99.338422], {icon: makeHospMarker('รพ.สถานพระบารมี', '#7f77dd', '#fff')}).addTo(leafMap)
-    .bindPopup(`<div style="font-family:Sarabun,sans-serif">
-      <b style="color:#534ab7">🏥 โรงพยาบาลสถานพระบารมี</b><br>
-      <span style="font-size:12px">2 หมู่ 4 ต.สมเด็จเจริญ อ.หนองปรือ จ.กาญจนบุรี 71220</span><br>
-      <span style="font-size:11px;color:#9a8878">โทร. 034-675042</span>
-    </div>`);
+  L.marker([14.447, 99.128], {icon: makeHospMarker('รพ.ท่ากระดาน', '#1d9e75')}).addTo(leafMap)
+    .bindPopup('<b style="font-family:Sarabun,sans-serif">โรงพยาบาลท่ากระดาน</b>');
+  L.marker([14.597, 99.113], {icon: makeHospMarker('รพ.ศุกร์ศิริฯ', '#378add')}).addTo(leafMap)
+    .bindPopup('<b style="font-family:Sarabun,sans-serif">โรงพยาบาลศุกร์ศิริศรีสวัสดิ์</b>');
+  L.marker([14.782737, 99.338422], {icon: makeHospMarker('รพ.สถานพระบารมี', '#7f77dd')}).addTo(leafMap)
+    .bindPopup('<b style="font-family:Sarabun,sans-serif">โรงพยาบาลสถานพระบารมี</b>');
 
   mapReady = true;
   renderPins();
 }
+
+/* ===== ACTIVE OUTBREAK AREAS (Page 0) =====
+   "Active" now comes straight from the "พื้นที่กำลังระบาด" status column
+   in the sheet: status = "active" means still spreading / not yet
+   contained; status = "done" means the outbreak there has been
+   controlled. Case-level status, aggregated up to หมู่/ตำบล. */
+
+function filterActive(data) {
+  return data.filter(r => (r.status || '').toLowerCase() === 'active');
+}
+
+function buildActiveKpi() {
+  const activeDengue = filterActive(dengueData);
+  const activeMalaria = filterActive(malariaData);
+  const all = [...activeDengue, ...activeMalaria];
+
+  const villages = {};
+  all.forEach(r => {
+    if (!r.tambon) return;
+    const key = r.tambon + '|' + (r.moo || '?');
+    villages[key] = (villages[key]||0) + 1;
+  });
+  const topVillage = Object.entries(villages).sort((a,b)=>b[1]-a[1])[0];
+  const topVillageLabel = topVillage
+    ? (() => { const [tambon, moo] = topVillage[0].split('|'); return `สูงสุด: หมู่ ${parseInt(moo)}, ${tambon} (${topVillage[1]})`; })()
+    : '';
+
+  const villageKeys = new Set(all.map(r => r.tambon+'|'+r.moo));
+
+  document.getElementById('activeMapSub').textContent =
+    `เฉพาะหมู่บ้าน/ตำบลที่มีเคสสถานะ "active" (ยังควบคุมไม่ได้) จากคอลัมน์พื้นที่กำลังระบาดในชีต`;
+
+  document.getElementById('activeKpi').innerHTML = `
+    <div class="kpi orange"><div class="label">เคส active (ยังระบาดอยู่)</div><div class="value">${all.length}</div><div class="sub">ราย ทั้ง 2 โรค</div></div>
+
+    <div class="kpi pink"><div class="label">ไข้เลือดออก</div><div class="value">${activeDengue.length}</div><div class="sub">ราย</div></div>
+    <div class="kpi teal"><div class="label">มาลาเรีย</div><div class="value">${activeMalaria.length}</div><div class="sub">ราย</div></div>
+    <div class="kpi blue"><div class="label">หมู่บ้านที่มีเคส</div><div class="value">${villageKeys.size}</div><div class="sub">${topVillageLabel}</div></div>
+  `;
+}
+
+function renderActiveTambonSummary() {
+  const activeDengue = filterActive(dengueData).map(r=>({...r,disease:'dengue'}));
+  const activeMalaria = filterActive(malariaData).map(r=>({...r,disease:'malaria'}));
+  const all = [...activeDengue, ...activeMalaria];
+  const tambons = {};
+  all.forEach(r => {
+    if (!r.tambon) return;
+    if (!tambons[r.tambon]) tambons[r.tambon] = {total:0, dengue:0, malaria:0, moos:{}};
+    tambons[r.tambon].total++;
+    tambons[r.tambon][r.disease]++;
+    const mooNum = r.moo ? String(parseInt(r.moo)) : '?';
+    if (!tambons[r.tambon].moos[mooNum]) tambons[r.tambon].moos[mooNum] = {dengue:0, malaria:0};
+    tambons[r.tambon].moos[mooNum][r.disease]++;
+  });
+  const sorted = Object.entries(tambons).sort((a,b)=>b[1].total-a[1].total);
+  const el = document.getElementById('activeTambonSummary');
+  if (sorted.length === 0) {
+    el.innerHTML = `<div class="tambon-card" style="grid-column:1/-1;text-align:center;color:#9a8878">ไม่มีเคสสถานะ active ในขณะนี้ — ควบคุมการระบาดได้หมดแล้ว</div>`;
+    return;
+  }
+  const maxTotal = sorted[0][1].total;
+  el.innerHTML = sorted.map(([name,v]) => {
+    const mooRows = Object.entries(v.moos)
+      .sort((a,b)=>a[0]-b[0])
+      .map(([moo,d]) => `<div style="font-size:10.5px;color:#b0a394;line-height:1.7">หมู่ ${moo} : ${d.dengue+d.malaria} <span style="color:#c9b8a8">(ไข้เลือดออก ${d.dengue} มาลาเรีย ${d.malaria})</span></div>`)
+      .join('');
+    return `
+    <div class="tambon-card">
+      <div class="tambon-name" style="font-weight:700;color:#5a4a3a;font-size:12.5px">${name}</div>
+      <div class="tambon-total" style="font-weight:800">${v.total}</div>
+      <div style="font-size:12px;font-weight:700;color:#7a6a5a;margin-top:2px">ไข้เลือดออก ${v.dengue} มาลาเรีย ${v.malaria}</div>
+      <div class="tambon-bar-bg"><div class="tambon-bar-fill" style="width:${(v.total/maxTotal*100)}%;background:#d07040"></div></div>
+      <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #f0e8e0">${mooRows}</div>
+    </div>`;
+  }).join('');
+}
+
+let activeMapReady = false, leafMapActive, activeMarkers = [];
+let curActiveDisease = 'all';
+
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function renderActivePins() {
+  activeMarkers.forEach(m => leafMapActive.removeLayer(m));
+  activeMarkers = [];
+  let total = 0;
+  let groups = [];
+  if (curActiveDisease === 'all' || curActiveDisease === 'dengue') groups = groups.concat(buildPinGroups(filterActive(dengueData), 'dengue'));
+  if (curActiveDisease === 'all' || curActiveDisease === 'malaria') groups = groups.concat(buildPinGroups(filterActive(malariaData), 'malaria'));
+
+  const byPoint = {};
+  groups.forEach(g => {
+    const [lat, lon] = getBaseCoord(g.tambon, g.moo);
+    const pointKey = lat.toFixed(4) + ',' + lon.toFixed(4);
+    g._baseLat = lat; g._baseLon = lon;
+    if (!byPoint[pointKey]) byPoint[pointKey] = [];
+    byPoint[pointKey].push(g);
+  });
+  Object.values(byPoint).forEach(list => {
+    if (list.length === 1) { list[0]._dx = 0; list[0]._dy = 0; return; }
+    list.sort((a,b) => (a.moo+a.disease).localeCompare(b.moo+b.disease));
+    list.forEach((g, idx) => {
+      const n = idx + 1;
+      const angle = n * 137.5 * Math.PI/180;
+      const r = 0.0045 + Math.floor(idx/6)*0.003;
+      g._dx = Math.cos(angle) * r;
+      g._dy = Math.sin(angle) * r;
+    });
+  });
+
+  groups.forEach(g => {
+    const lat = g._baseLat + g._dx;
+    const lon = g._baseLon + g._dy;
+    const r = pinRadius(g.count);
+    const col = pinColor(g.disease);
+    total += g.count;
+    const icon = L.divIcon({
+      className:'',
+      html:`<div class="pin-blink" style="--pulse-color:${hexToRgba(col,0.55)};width:${r*2}px;height:${r*2}px;border-radius:50%;background:${col}cc;border:2.5px solid ${col};display:flex;align-items:center;justify-content:center;font-size:${r>13?11:10}px;font-weight:700;color:#fff;font-family:Sarabun,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)">${g.count}</div>`,
+      iconSize:[r*2,r*2], iconAnchor:[r,r]
+    });
+    const diseaseLabel = g.disease === 'dengue' ? 'ไข้เลือดออก' : 'มาลาเรีย';
+    const popup = `<div style="font-family:Sarabun,sans-serif;min-width:170px">
+      <div style="font-size:13px;font-weight:600;color:#5a4a3a;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid #f0e8e0">หมู่ ${g.moo}, ${g.tambon}</div>
+      <div style="font-size:12px;color:#7a6a5a">${diseaseLabel} (สถานะ active): <b style="color:${col}">${g.count} ราย</b></div>
+    </div>`;
+    const m = L.marker([lat,lon], {icon}).addTo(leafMapActive);
+    m.bindPopup(popup, {maxWidth:220});
+    activeMarkers.push(m);
+  });
+
+  document.getElementById('activeMapCount').textContent = total;
+}
+
+function setActiveDisease(v, btn) {
+  curActiveDisease = v;
+  ['fda-all','fda-dengue','fda-malaria'].forEach(id => document.getElementById(id).classList.remove('active'));
+  btn.classList.add('active');
+  if (activeMapReady) renderActivePins();
+}
+
+function initActiveMap() {
+  leafMapActive = L.map('leafmapActive');
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'© OpenStreetMap contributors', maxZoom:18 }).addTo(leafMapActive);
+
+  const centerCoords = Object.values(villageCoords);
+  leafMapActive.fitBounds(centerCoords, {padding:[60,60]});
+
+  L.marker([14.447, 99.128], {icon: makeHospMarker('รพ.ท่ากระดาน', '#1d9e75')}).addTo(leafMapActive)
+    .bindPopup('<b style="font-family:Sarabun,sans-serif">โรงพยาบาลท่ากระดาน</b>');
+  L.marker([14.597, 99.113], {icon: makeHospMarker('รพ.ศุกร์ศิริฯ', '#378add')}).addTo(leafMapActive)
+    .bindPopup('<b style="font-family:Sarabun,sans-serif">โรงพยาบาลศุกร์ศิริศรีสวัสดิ์</b>');
+  L.marker([14.782737, 99.338422], {icon: makeHospMarker('รพ.สถานพระบารมี', '#7f77dd')}).addTo(leafMapActive)
+    .bindPopup('<b style="font-family:Sarabun,sans-serif">โรงพยาบาลสถานพระบารมี</b>');
+
+  activeMapReady = true;
+  buildActiveKpi();
+  renderActiveTambonSummary();
+  renderActivePins();
+}
+
+function renderActivePage() {
+  buildActiveKpi();
+  renderActiveTambonSummary();
+  if (activeMapReady) renderActivePins();
+}
+
+/* ===== MANUAL REFRESH FROM GOOGLE SHEETS ===== */
+function parseThaiDateMD(str) {
+  if (!str) return null;
+  const months = {Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+  const m = str.match(/(\d{1,2})[\s\-]([A-Za-z]{3})/);
+  if (!m) return null;
+  const day = parseInt(m[1]);
+  const mon = months[m[2]];
+  if (!mon) return null;
+  return String(mon).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+}
+
+function normalizeSource(s) {
+  if (!s) return s;
+  s = s.trim();
+  if (s.indexOf('ป่วยนอก') !== -1 || s.indexOf('ป๋วยนอก') !== -1) return 'ผู้ป่วยนอก';
+  if (s.indexOf('ป่วยใน') !== -1) return 'ผู้ป่วยใน';
+  return s;
+}
+
+function parseSheetCsv(csvText) {
+  const parsed = Papa.parse(csvText.trim(), {skipEmptyLines:false}).data;
+  const records = [];
+  for (let i = 5; i < parsed.length; i++) {
+    const row = parsed[i];
+    if (!row[0] || row[0].trim() === '') continue;
+    const rec = {
+      name: row[1] || '',
+      age: row[2] ? Number(row[2]) : null,
+      moo: row[4] || '',
+      tambon: (row[5]||'').trim().replace('ด่่าน','ด่าน'),
+      diag: row[6] || '',
+      source: normalizeSource(row[7] || ''),
+      md: parseThaiDateMD(row[8] || ''),
+      refer_to: row[10] || '',
+      status: (row[14] || 'done').trim().toLowerCase()
+    };
+    records.push(rec);
+  }
+  return records;
+}
+
+async function fetchSheetCsv(sheetName) {
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('fetch failed: ' + res.status);
+  return await res.text();
+}
+
+async function manualRefresh() {
+  const btn = document.getElementById('refreshBtn');
+  const msg = document.getElementById('refreshMsg');
+
+  if (location.protocol === 'file:') {
+    msg.textContent = 'รีเฟรชใช้ไม่ได้เมื่อเปิดไฟล์นี้จากเครื่อง (file://) — Chrome บล็อกการเชื่อมต่อเน็ตจากไฟล์ local เพื่อความปลอดภัย ต้องอัปโหลดไฟล์ขึ้นเว็บก่อน (เช่น GitHub Pages) แล้วเปิดผ่านลิงก์ https:// ปุ่มนี้จึงจะดึงข้อมูลได้';
+    msg.className = 'refresh-msg show err';
+    setTimeout(()=>{ msg.className = 'refresh-msg'; }, 9000);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'กำลังโหลด...';
+  msg.className = 'refresh-msg';
+  try {
+    const [dengueCsv, malariaCsv] = await Promise.all([
+      fetchSheetCsv('ไข้เลือดออก'),
+      fetchSheetCsv('มาลาเรีย')
+    ]);
+    dengueData = parseSheetCsv(dengueCsv);
+    malariaData = parseSheetCsv(malariaCsv);
+
+    renderDengue();
+    renderMalaria();
+    renderTambonSummary();
+    if (mapReady) renderPins();
+    renderActivePage();
+
+    document.getElementById('lastUpdated').textContent = 'ข้อมูล ณ ' + new Date().toLocaleDateString('th-TH',{year:'numeric',month:'short',day:'numeric'}) + ' ' + new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+    msg.textContent = 'อัปเดตสำเร็จ';
+    msg.className = 'refresh-msg show ok';
+  } catch (e) {
+    msg.textContent = 'ดึงข้อมูลไม่สำเร็จ (' + (e.message || 'unknown error') + ') — ตรวจสอบสิทธิ์แชร์ไฟล์ Sheet เป็น "ทุกคนที่มีลิงก์ดูได้"';
+    msg.className = 'refresh-msg show err';
+  }
+  btn.disabled = false;
+  btn.textContent = 'รีเฟรชข้อมูล';
+  setTimeout(()=>{ msg.className = 'refresh-msg'; }, 6000);
+}
+
+renderDengue();
+renderMalaria();
+renderTambonSummary();
+initActiveMap();
 </script>
 </body>
 </html>
